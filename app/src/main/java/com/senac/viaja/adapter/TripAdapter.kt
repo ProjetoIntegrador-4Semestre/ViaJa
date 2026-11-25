@@ -1,9 +1,11 @@
 package com.senac.viaja.adapter
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.senac.viaja.R
 import com.senac.viaja.ui.trips.TripFormRules
@@ -16,6 +18,11 @@ class TripAdapter(
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val name: TextView = view.findViewById(R.id.tv_trip_name)
+        val mode: TextView = view.findViewById(R.id.chipTripMode)
+        val dates: TextView = view.findViewById(R.id.tvTripDates)
+        val budget: TextView = view.findViewById(R.id.tvTripBudget)
+        val status: TextView = view.findViewById(R.id.tripCardStatus)
+        val accent: View = view.findViewById(R.id.tripAccent)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -27,17 +34,26 @@ class TripAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val trip = items[position]
         holder.name.text = trip.name ?: "Viagem"
-        holder.itemView.findViewById<TextView>(R.id.chipTripMode).text = if (trip.mode == "work") "Trabalho" else "Turismo"
-        holder.itemView.findViewById<TextView>(R.id.tvTripDates).text = TripFormRules.datesLabel(trip.startDate, trip.endDate)
-        holder.itemView.findViewById<TextView>(R.id.tvTripBudget).text = trip.totalBudgetCents?.let {
+        holder.mode.text = if (trip.mode == "work") "TRABALHO" else "TURISMO"
+        holder.dates.text = TripFormRules.datesLabel(trip.startDate, trip.endDate)
+        holder.budget.text = trip.totalBudgetCents?.let {
             java.text.NumberFormat.getCurrencyInstance(java.util.Locale.forLanguageTag("pt-BR")).format(it / 100.0)
         } ?: "Orçamento a definir"
-        holder.itemView.findViewById<TextView>(R.id.tripCardStatus).text = when (trip.status) {
+        holder.status.text = when (trip.status) {
             "active" -> "Em andamento"
             "completed" -> "Concluída"
             "cancelled" -> "Cancelada"
             else -> "Planejada"
         }
+        val accentColor = when (trip.status) {
+            "active" -> R.color.redesign_coral
+            "completed" -> R.color.redesign_forest
+            "cancelled" -> R.color.redesign_disabled
+            else -> R.color.redesign_ocean
+        }
+        holder.accent.backgroundTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(holder.itemView.context, accentColor)
+        )
         holder.itemView.setOnClickListener { onClick(trip) }
     }
 

@@ -1,46 +1,147 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/vi_canvas"
-    android:orientation="vertical"
-    android:paddingTop="8dp">
+    android:background="@color/viaja_cream"
+    android:orientation="vertical">
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/redesign_forest"
+        android:orientation="vertical"
         android:paddingHorizontal="20dp"
-        android:orientation="vertical">
+        android:paddingTop="22dp"
+        android:paddingBottom="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_redesign_glass_label"
+            android:letterSpacing="0.08"
+            android:text="SEU MAPA DE HISTÓRIAS"
+            android:textColor="@color/redesign_forest_deep"
+            android:textSize="11sp"
+            app:fontFamily="@font/plus_jakarta_sans_bold" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Suas próximas histórias"
-            android:textColor="@color/vi_ink"
-            android:textSize="24sp"
-            android:fontFamily="@font/plus_jakarta_sans_bold" />
+            android:layout_marginTop="18dp"
+            android:text="Para onde vamos agora?"
+            android:textColor="@color/white"
+            android:textSize="28sp"
+            app:fontFamily="@font/be_vietnam_pro_extrabold" />
+
         <TextView
             android:id="@+id/tvTripListSubtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Carregando viagens…"
-            android:textColor="@color/vi_muted"
+            android:textColor="#CDE8E0"
             android:textSize="14sp" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAddTrip"
             style="@style/Widget.Viaja.Journey.Primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Nova viagem" />
+            android:layout_marginTop="20dp"
+            android:text="Planejar nova viagem"
+            android:textColor="@color/white"
+            app:backgroundTint="@color/redesign_coral"
+            app:icon="@drawable/ic_arrow_right"
+            app:iconGravity="textEnd"
+            app:iconTint="@color/white" />
     </LinearLayout>
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recycler_trips"
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/viaja_cream"
+        android:clipToPadding="false"
+        android:fillViewport="false"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/tripFilters"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="8dp"
+            app:chipSpacingHorizontal="8dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/tripFilterAll"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Todas" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/tripFilterUpcoming"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Próximas" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/tripFilterCompleted"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Memórias" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:paddingVertical="12dp"
-        android:clipToPadding="false" />
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recycler_trips"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingTop="4dp"
+            android:paddingBottom="20dp" />
+
+        <LinearLayout
+            android:id="@+id/tripEmptyState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginHorizontal="28dp"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Sua próxima história começa aqui"
+                android:textColor="@color/redesign_ink"
+                android:textSize="20sp"
+                app:fontFamily="@font/plus_jakarta_sans_bold" />
+
+            <TextView
+                android:id="@+id/tripEmptyDetail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="Crie uma viagem ou escolha outro filtro."
+                android:textColor="@color/redesign_muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </FrameLayout>
 </LinearLayout>

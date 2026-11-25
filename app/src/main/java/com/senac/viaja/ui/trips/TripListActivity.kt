@@ -2,21 +2,37 @@ package com.senac.viaja.ui.trips
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.ChipGroup
 import com.senac.viaja.R
-import com.senac.viaja.ui.main.PageTab
-import com.senac.viaja.ui.main.setPageContent
 import com.senac.viaja.adapter.TripAdapter
+import com.senac.viaja.data.model.Trip
 import com.senac.viaja.data.repository.AuthRepository
+import com.senac.viaja.ui.main.PageTab
 import com.senac.viaja.ui.main.TripViewModel
+import com.senac.viaja.ui.main.setPageContent
 
 class TripListActivity : AppCompatActivity() {
 
     private lateinit var viewModel: TripViewModel
+    private lateinit var recycler: RecyclerView
+    private lateinit var status: TextView
+    private lateinit var emptyState: View
+    private lateinit var emptyDetail: TextView
+    private var trips: List<Trip> = emptyList()
+    private var filter = TripFilter.ALL
+
+    private enum class TripFilter {
+        ALL,
+        UPCOMING,
+        COMPLETED
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_Viaja_Journey)
@@ -31,22 +47,26 @@ class TripListActivity : AppCompatActivity() {
             return
         }
 
-        val recycler = findViewById<RecyclerView>(R.id.recycler_trips)
+        recycler = findViewById(R.id.recycler_trips)
+        status = findViewById(R.id.tvTripListSubtitle)
+        emptyState = findViewById(R.id.tripEmptyState)
+        emptyDetail = findViewById(R.id.tripEmptyDetail)
         recycler.layoutManager = LinearLayoutManager(this)
-
-        var adapter = TripAdapter(emptyList()) { trip ->
-            openTripDashboard(trip.id ?: "")
-        }
-        recycler.adapter = adapter
-
-        val status = findViewById<android.widget.TextView>(R.id.tvTripListSubtitle)
+        recycler.adapter = tripAdapter(emptyList())
         status.setOnClickListener { viewModel.listByUser(userId) }
-        viewModel.trips.observe(this) { trips ->
-            status.text = if (trips.isEmpty()) "Você ainda não criou viagens." else "${trips.size} viagens"
-            adapter = TripAdapter(trips) { t ->
-                openTripDashboard(t.id ?: "")
+
+        findViewById<ChipGroup>(R.id.tripFilters).setOnCheckedStateChangeListener { _, checkedIds ->
+            filter = when (checkedIds.firstOrNull()) {
+                R.id.tripFilterUpcoming -> TripFilter.UPCOMING
+                R.id.tripFilterCompleted -> TripFilter.COMPLETED
+                else -> TripFilter.ALL
             }
-            recycler.adapter = adapter
+            renderTrips()
+        }
+
+        viewModel.trips.observe(this) { result ->
+            trips = result
+            renderTrips()
         }
 
         viewModel.error.observe(this) { message ->
@@ -58,12 +78,40 @@ class TripListActivity : AppCompatActivity() {
         val btnAddTrip: MaterialButton = findViewById(R.id.btnAddTrip)
         viewModel.loading.observe(this) { loading ->
             btnAddTrip.isEnabled = !loading
-            recycler.visibility = if (loading) android.view.View.GONE else android.view.View.VISIBLE
+            if (loading) {
+                recycler.visibility = View.GONE
+                emptyState.visibility = View.GONE
+            }
             if (loading) status.text = "Carregando viagens…"
         }
         btnAddTrip.setOnClickListener {
             openTripEditor()
         }
+    }
+
+    private fun renderTrips() {
+        val visibleTrips = when (filter) {
+            TripFilter.ALL -> trips
+            TripFilter.UPCOMING -> trips.filter { it.status == null || it.status == "planned" || it.status == "active" }
+            TripFilter.COMPLETED -> trips.filter { it.status == "completed" }
+        }
+        status.text = when {
+            trips.isEmpty() -> "Nenhuma viagem criada ainda"
+            visibleTrips.size == trips.size -> "${trips.size} ${if (trips.size == 1) "viagem" else "viagens"} no seu mapa"
+            else -> "${visibleTrips.size} de ${trips.size} viagens neste filtro"
+        }
+        recycler.adapter = tripAdapter(visibleTrips)
+        recycler.visibility = if (visibleTrips.isEmpty()) View.GONE else View.VISIBLE
+        emptyState.visibility = if (visibleTrips.isEmpty()) View.VISIBLE else View.GONE
+        emptyDetail.text = if (trips.isEmpty()) {
+            "Planeje um destino e acompanhe cada etapa por aqui."
+        } else {
+            "Nenhuma viagem combina com este filtro."
+        }
+    }
+
+    private fun tripAdapter(items: List<Trip>) = TripAdapter(items) { trip ->
+        openTripDashboard(trip.id ?: "")
     }
 
     private val editorResult = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { result ->

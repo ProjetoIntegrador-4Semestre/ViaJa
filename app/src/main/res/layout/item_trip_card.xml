@@ -1,54 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="20dp"
-    android:layout_marginVertical="8dp"
-    android:padding="20dp"
-    android:background="@drawable/vi_surface"
+    android:layout_marginVertical="7dp"
     android:foreground="?attr/selectableItemBackground"
-    android:orientation="vertical">
-    <TextView
-        android:id="@+id/chipTripMode"
+    app:cardBackgroundColor="@color/white"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/redesign_line"
+    app:strokeWidth="1dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text=""
-        android:textColor="@color/vi_primary"
-        android:textSize="12sp" />
-    <TextView
-        android:id="@+id/tv_trip_name"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text=""
-        android:textColor="@color/vi_ink"
-        android:textSize="20sp"
-        android:fontFamily="@font/plus_jakarta_sans_bold" />
-    <TextView
-        android:id="@+id/tvTripDates"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text=""
-        android:textColor="@color/vi_muted"
-        android:textSize="14sp" />
-    <TextView
-        android:id="@+id/tvTripBudget"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text=""
-        android:textColor="@color/vi_ink"
-        android:textSize="15sp" />
-    <TextView
-        android:id="@+id/tripCardStatus"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text=""
-        android:textColor="@color/vi_muted"
-        android:textSize="12sp" />
-</LinearLayout>
+        android:minHeight="172dp"
+        android:padding="20dp">
+
+        <View
+            android:id="@+id/tripAccent"
+            android:layout_width="7dp"
+            android:layout_height="0dp"
+            android:background="@color/redesign_coral"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/chipTripMode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:background="@drawable/bg_redesign_status"
+            android:textColor="@color/redesign_forest"
+            android:textSize="11sp"
+            app:fontFamily="@font/plus_jakarta_sans_bold"
+            app:layout_constraintStart_toEndOf="@id/tripAccent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tripCardStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textColor="@color/redesign_muted"
+            android:textSize="12sp"
+            app:layout_constraintBottom_toBottomOf="@id/chipTripMode"
+            app:layout_constraintStart_toEndOf="@id/chipTripMode"
+            app:layout_constraintTop_toTopOf="@id/chipTripMode" />
+
+        <TextView
+            android:id="@+id/tv_trip_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="12dp"
+            android:maxLines="2"
+            android:textColor="@color/redesign_ink"
+            android:textSize="21sp"
+            app:fontFamily="@font/plus_jakarta_sans_bold"
+            app:layout_constraintEnd_toStartOf="@id/tripCardArrow"
+            app:layout_constraintStart_toEndOf="@id/tripAccent"
+            app:layout_constraintTop_toBottomOf="@id/chipTripMode" />
+
+        <ImageView
+            android:id="@+id/tripCardArrow"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:contentDescription="Abrir viagem"
+            android:padding="4dp"
+            android:src="@drawable/ic_arrow_right"
+            app:layout_constraintBottom_toBottomOf="@id/tv_trip_name"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/tv_trip_name"
+            app:tint="@color/redesign_forest" />
+
+        <TextView
+            android:id="@+id/tvTripDates"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:layout_marginTop="10dp"
+            android:textColor="@color/redesign_muted"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/tripAccent"
+            app:layout_constraintTop_toBottomOf="@id/tv_trip_name" />
+
+        <TextView
+            android:id="@+id/tvTripBudget"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:layout_marginTop="12dp"
+            android:textColor="@color/redesign_ink"
+            android:textSize="14sp"
+            app:fontFamily="@font/plus_jakarta_sans_bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/tripAccent"
+            app:layout_constraintTop_toBottomOf="@id/tvTripDates" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>
