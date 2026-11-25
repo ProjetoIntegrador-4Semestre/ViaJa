@@ -20,4 +20,16 @@
     <color name="vi_sage">#E7EFE8</color>
     <color name="vi_border">#D6E1D8</color>
     <color name="vi_warning">#805520</color>
+    <color name="redesign_forest">#0B5142</color>
+    <color name="redesign_forest_deep">#073C32</color>
+    <color name="redesign_mint">#DDF2E8</color>
+    <color name="redesign_sky">#DCEEF4</color>
+    <color name="redesign_sand">#F3E5CF</color>
+    <color name="redesign_coral">#E96E52</color>
+    <color name="redesign_coral_dark">#C84F38</color>
+    <color name="redesign_ink">#12372F</color>
+    <color name="redesign_muted">#5E716B</color>
+    <color name="redesign_line">#D7E2DC</color>
+    <color name="redesign_ocean">#2E7D8D</color>
+    <color name="redesign_disabled">#9AA9A4</color>
 </resources>

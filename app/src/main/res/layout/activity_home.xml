@@ -4,220 +4,316 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/viaja_cream"
+    android:clipToPadding="false"
     android:fillViewport="true">
-    <LinearLayout android:layout_width="match_parent"
+
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
-        <com.google.android.material.card.MaterialCardView android:id="@+id/homeState"
+        android:paddingBottom="28dp">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/homeState"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="20dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="12dp"
+            app:cardBackgroundColor="@color/redesign_mint"
+            app:cardCornerRadius="28dp"
             app:cardElevation="0dp"
-            app:strokeWidth="0dp"
-            app:cardBackgroundColor="@color/viaja_surface">
-            <LinearLayout android:layout_width="match_parent"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
-                <ProgressBar android:id="@+id/homeLoading"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:layout_marginBottom="12dp"
-                    android:visibility="gone" />
+                android:padding="24dp">
 
-                <TextView android:id="@+id/homeStateTitle"
-                    android:layout_width="match_parent"
+                <TextView
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="#07563A"
-                    android:textSize="24sp"
+                    android:background="@drawable/bg_redesign_glass_label"
+                    android:letterSpacing="0.08"
+                    android:text="COMECE POR AQUI"
+                    android:textColor="@color/redesign_forest"
+                    android:textSize="11sp"
                     app:fontFamily="@font/plus_jakarta_sans_bold" />
 
-                <TextView android:id="@+id/homeStateDetail"
+                <ProgressBar
+                    android:id="@+id/homeLoading"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginTop="20dp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/homeStateTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textColor="#53675A"
+                    android:layout_marginTop="20dp"
+                    android:textColor="@color/redesign_forest_deep"
+                    android:textSize="28sp"
+                    app:fontFamily="@font/be_vietnam_pro_extrabold" />
+
+                <TextView
+                    android:id="@+id/homeStateDetail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:lineSpacingExtra="3dp"
+                    android:textColor="@color/redesign_muted"
                     android:textSize="15sp" />
 
-                <com.google.android.material.button.MaterialButton android:id="@+id/homeExplore"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Explorar destinos"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/homeExplore"
                     style="@style/Widget.Viaja.Button.Primary"
-                    app:backgroundTint="#07563A"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="Explorar destinos"
                     android:textColor="@color/white"
-                    android:visibility="gone" />
+                    android:visibility="gone"
+                    app:backgroundTint="@color/redesign_coral" />
 
-                <com.google.android.material.button.MaterialButton android:id="@+id/homeLogin"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/homeLogin"
+                    style="@style/Widget.Viaja.Button.Outline"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="10dp"
                     android:text="Entrar"
-                    style="@style/Widget.Viaja.Button.Outline"
                     android:visibility="gone" />
 
-                <com.google.android.material.button.MaterialButton android:id="@+id/homeRetry"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/homeRetry"
+                    style="@style/Widget.Viaja.Button.Outline"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="10dp"
                     android:text="Tentar novamente"
-                    style="@style/Widget.Viaja.Button.Outline"
                     android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <LinearLayout android:id="@+id/homeTrip"
+        <LinearLayout
+            android:id="@+id/homeTrip"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:visibility="gone">
-            <com.google.android.material.card.MaterialCardView android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp"
-                app:cardBackgroundColor="@color/viaja_surface">
-                <LinearLayout android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-                    <TextView android:id="@+id/homeTripStatus"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textColor="#07563A"
-                        android:textSize="14sp"
-                        app:fontFamily="@font/plus_jakarta_sans_bold" />
 
-                    <TextView android:id="@+id/homeTripName"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textColor="#07563A"
-                        android:textSize="25sp"
-                        app:fontFamily="@font/plus_jakarta_sans_bold" />
-
-                    <TextView android:id="@+id/homeTripCity"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textColor="#53675A"
-                        android:textSize="15sp" />
-
-                    <TextView android:id="@+id/homeTripDates"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="#53675A"
-                        android:textSize="15sp" />
-
-                    <com.google.android.material.button.MaterialButton android:id="@+id/homeOpenItinerary"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="Ver roteiro"
-                        style="@style/Widget.Viaja.Button.Primary"
-                        app:backgroundTint="#07563A"
-                        android:textColor="@color/white" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp"
-                app:cardBackgroundColor="@color/viaja_surface"
-                android:layout_marginTop="12dp">
-                <LinearLayout android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-                    <TextView android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:id="@+id/homeStopTitle"
-                        android:text="Roteiro"
-                        android:textColor="#07563A"
-                        android:textSize="17sp"
-                        app:fontFamily="@font/plus_jakarta_sans_bold" />
-
-                    <TextView android:id="@+id/homeStopName"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textColor="@color/viaja_text"
-                        android:textSize="16sp" />
-
-                    <TextView android:id="@+id/homeStopDetail"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textColor="#53675A"
-                        android:textSize="15sp" />
-
-                    <TextView
-                        android:id="@+id/homeStopMemo"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textColor="#53675A"
-                        android:textSize="15sp"
-                        android:visibility="gone" />
-
-                    <com.google.android.material.button.MaterialButton android:id="@+id/homeRetryStop"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="Tentar novamente"
-                        style="@style/Widget.Viaja.Button.Outline"
-                        android:visibility="gone" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="360dp"
+                android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="12dp"
-                app:cardBackgroundColor="@color/viaja_surface"
-                app:cardCornerRadius="20dp"
+                app:cardCornerRadius="30dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
 
-                <LinearLayout
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
+                    android:layout_height="match_parent">
 
-                    <TextView
+                    <ImageView
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Nota da viagem"
-                        android:textColor="#07563A"
-                        android:textSize="17sp"
-                        app:fontFamily="@font/plus_jakarta_sans_bold" />
+                        android:layout_height="match_parent"
+                        android:contentDescription=""
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_hero_beach" />
 
-                    <TextView
-                        android:id="@+id/homeTripNote"
+                    <View
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textColor="#53675A"
-                        android:textSize="15sp" />
-                </LinearLayout>
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_home_hero_gradient" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="bottom"
+                        android:orientation="vertical"
+                        android:padding="24dp">
+
+                        <TextView
+                            android:id="@+id/homeTripStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_redesign_glass_label"
+                            android:textColor="@color/redesign_forest_deep"
+                            android:textSize="12sp"
+                            app:fontFamily="@font/plus_jakarta_sans_bold" />
+
+                        <TextView
+                            android:id="@+id/homeTripName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:maxLines="2"
+                            android:textColor="@color/white"
+                            android:textSize="30sp"
+                            app:fontFamily="@font/be_vietnam_pro_extrabold" />
+
+                        <TextView
+                            android:id="@+id/homeTripCity"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:textColor="#E8FFFFFF"
+                            android:textSize="15sp"
+                            app:fontFamily="@font/plus_jakarta_sans_bold" />
+
+                        <TextView
+                            android:id="@+id/homeTripDates"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textColor="#D9FFFFFF"
+                            android:textSize="14sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/homeOpenItinerary"
+                            style="@style/Widget.Viaja.Button.Primary"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="18dp"
+                            android:text="Ver roteiro"
+                            android:textColor="@color/white"
+                            app:backgroundTint="@color/redesign_coral"
+                            app:icon="@drawable/ic_arrow_right"
+                            app:iconGravity="textEnd"
+                            app:iconTint="@color/white" />
+                    </LinearLayout>
+                </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="14dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="7dp"
+                    android:layout_weight="1"
+                    app:cardBackgroundColor="@color/redesign_forest"
+                    app:cardCornerRadius="24dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="18dp">
+
+                        <TextView
+                            android:id="@+id/homeStopTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.06"
+                            android:text="Roteiro"
+                            android:textColor="@color/redesign_mint"
+                            android:textSize="12sp"
+                            app:fontFamily="@font/plus_jakarta_sans_bold" />
+
+                        <TextView
+                            android:id="@+id/homeStopName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:maxLines="3"
+                            android:textColor="@color/white"
+                            android:textSize="17sp"
+                            app:fontFamily="@font/plus_jakarta_sans_bold" />
+
+                        <TextView
+                            android:id="@+id/homeStopDetail"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:textColor="#CDE8E0"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/homeStopMemo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:maxLines="3"
+                            android:textColor="#CDE8E0"
+                            android:textSize="13sp"
+                            android:visibility="gone" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/homeRetryStop"
+                            style="@style/Widget.Viaja.Button.Outline"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="Tentar novamente"
+                            android:textColor="@color/white"
+                            android:visibility="gone"
+                            app:strokeColor="#80FFFFFF" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="7dp"
+                    android:layout_weight="1"
+                    app:cardBackgroundColor="@color/redesign_sand"
+                    app:cardCornerRadius="24dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="18dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.06"
+                            android:text="NOTA DA VIAGEM"
+                            android:textColor="@color/redesign_coral_dark"
+                            android:textSize="12sp"
+                            app:fontFamily="@font/plus_jakarta_sans_bold" />
+
+                        <TextView
+                            android:id="@+id/homeTripNote"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:lineSpacingExtra="3dp"
+                            android:maxLines="7"
+                            android:textColor="@color/redesign_ink"
+                            android:textSize="15sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
         </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/homeSavedCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="14dp"
             android:visibility="gone"
-            app:cardBackgroundColor="@color/viaja_surface"
-            app:cardCornerRadius="20dp"
+            app:cardBackgroundColor="@color/white"
+            app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:strokeColor="@color/redesign_line"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -228,9 +324,9 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Salvos recentes"
-                    android:textColor="#07563A"
-                    android:textSize="17sp"
+                    android:text="Salvos para depois"
+                    android:textColor="@color/redesign_ink"
+                    android:textSize="19sp"
                     app:fontFamily="@font/plus_jakarta_sans_bold" />
 
                 <TextView
@@ -239,8 +335,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="Carregando seus salvos…"
-                    android:textColor="#53675A"
-                    android:textSize="15sp" />
+                    android:textColor="@color/redesign_muted"
+                    android:textSize="14sp" />
 
                 <LinearLayout
                     android:id="@+id/homeSavedRows"
@@ -253,7 +349,7 @@
                     style="@style/Widget.Viaja.Button.Outline"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:text="Ver todos os salvos"
                     android:textAllCaps="false" />
             </LinearLayout>
@@ -263,9 +359,10 @@
             android:id="@+id/homeNearbyCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardBackgroundColor="@color/viaja_surface"
-            app:cardCornerRadius="20dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="14dp"
+            app:cardBackgroundColor="@color/redesign_sky"
+            app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
 
@@ -278,9 +375,9 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Lugares próximos"
-                    android:textColor="#07563A"
-                    android:textSize="17sp"
+                    android:text="Perto de você"
+                    android:textColor="@color/redesign_ink"
+                    android:textSize="19sp"
                     app:fontFamily="@font/plus_jakarta_sans_bold" />
 
                 <TextView
@@ -289,8 +386,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="Use sua localização aproximada para encontrar lugares do catálogo."
-                    android:textColor="#53675A"
-                    android:textSize="15sp" />
+                    android:textColor="@color/redesign_muted"
+                    android:textSize="14sp" />
 
                 <LinearLayout
                     android:id="@+id/homeNearbyRows"
@@ -300,12 +397,13 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/homeLocate"
-                    style="@style/Widget.Viaja.Button.Outline"
+                    style="@style/Widget.Viaja.Button.Primary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="12dp"
                     android:text="Usar minha localização"
-                    android:textAllCaps="false" />
+                    android:textAllCaps="false"
+                    app:backgroundTint="@color/redesign_forest" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/homeNearbyExplore"
