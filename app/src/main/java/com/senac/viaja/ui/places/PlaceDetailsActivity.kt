@@ -328,7 +328,7 @@ class PlaceDetailsActivity : AppCompatActivity() {
             map.addMarker(MarkerOptions().position(origin).title("Sua localização"))
             map.addMarker(MarkerOptions().position(destination).title(currentPlace?.name))
             map.addPolyline(PolylineOptions().addAll(points)
-                .color(ContextCompat.getColor(this, R.color.viaja_green)).width(10f))
+                .color(ContextCompat.getColor(this, R.color.redesign_ocean)).width(10f))
             val bounds = LatLngBounds.builder().include(origin).include(destination).also { builder ->
                 points.forEach(builder::include)
             }.build()

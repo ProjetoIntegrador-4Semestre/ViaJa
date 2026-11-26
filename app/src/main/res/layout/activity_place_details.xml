@@ -1,418 +1,468 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/viaja_cream">
-
-    <ImageView
-        android:id="@+id/ivBookmark"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginEnd="16dp"
-        android:contentDescription="Salvar lugar"
-        android:background="@drawable/bg_circle_white"
-        android:padding="8dp"
-        android:elevation="1dp"
-        android:src="@drawable/ic_bookmark"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-    <ImageView
-        android:id="@+id/imgHero"
-        android:layout_width="match_parent"
-        android:layout_height="320dp"
-        android:contentDescription="Foto do lugar"
-        android:scaleType="centerCrop"
-        android:src="@drawable/img_hero_beach"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:id="@+id/tvImageCounter"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="12dp"
-        android:layout_marginBottom="12dp"
-        android:background="#8A000000"
-        android:paddingHorizontal="6dp"
-        android:paddingVertical="2dp"
-        android:text="1/12"
-        android:textColor="@color/white"
-        android:textSize="12sp"
-        app:layout_constraintBottom_toBottomOf="@id/imgHero"
-        app:layout_constraintEnd_toEndOf="@id/imgHero" />
-
-    <TextView
-        android:id="@+id/tvPlaceName"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
-        android:text="Nome do local"
-        android:textColor="@color/viaja_text"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        app:fontFamily="@font/be_vietnam_pro_extrabold"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/imgHero" />
+    android:background="@color/redesign_mint"
+    android:clipToPadding="false"
+    android:fillViewport="true">
 
     <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:orientation="horizontal"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvPlaceName">
-
-        <ImageView
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:layout_gravity="center_vertical"
-            android:contentDescription="Star"
-            android:src="@drawable/ic_star_fill" />
-
-        <TextView
-            android:id="@+id/tvPlaceRating"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:text="0.0"
-            android:textColor="@color/viaja_text"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvPlaceRatingCount"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:text="(0)"
-            android:textColor="@color/viaja_gray"
-            android:textSize="14sp" />
-
-    </LinearLayout>
-
-    <ImageView
-        android:id="@+id/ivLocationPin"
-        android:layout_width="16dp"
-        android:layout_height="16dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="8dp"
-        android:contentDescription="Location pin"
-        android:src="@drawable/ic_location_pin"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvPlaceRating" />
-
-    <TextView
-        android:id="@+id/tvPlaceCity"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
-        android:layout_marginTop="8dp"
-        android:text="Cidade, UF"
-        android:textColor="@color/viaja_gray"
-        android:textSize="14sp"
-        app:layout_constraintStart_toEndOf="@id/ivLocationPin"
-        app:layout_constraintTop_toBottomOf="@id/tvPlaceRating" />
-
-    <LinearLayout
-        android:id="@+id/chipContainer"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:orientation="horizontal"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvPlaceCity">
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chipType"
-            style="@style/Widget.Viaja.Chip.Selected"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Tipo" />
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chipRating"
-            style="@style/Widget.Viaja.Chip.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:text="Avaliação" />
-
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/tvAboutTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="20dp"
-        android:text="Sobre o Local"
-        android:textColor="@color/viaja_text"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        app:fontFamily="@font/plus_jakarta_sans_bold"
-        app:layout_constraintTop_toBottomOf="@id/chipContainer" />
+        android:orientation="vertical"
+        android:paddingBottom="28dp">
 
-    <TextView
-        android:id="@+id/tvPlaceDescription"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="16dp"
-        android:text="Descrição do local"
-        android:textColor="@color/viaja_text"
-        android:textSize="14sp"
-        android:lineSpacingExtra="4sp"
-        app:layout_constraintTop_toBottomOf="@id/tvAboutTitle" />
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="340dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="12dp"
+            app:cardBackgroundColor="@color/redesign_sky"
+            app:cardCornerRadius="30dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
 
-    <TextView
-        android:id="@+id/tvAmenitiesTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="20dp"
-        android:text="Comodidades"
-        android:textColor="@color/viaja_text"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        app:fontFamily="@font/plus_jakarta_sans_bold"
-        app:layout_constraintTop_toBottomOf="@id/tvPlaceDescription" />
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
 
-    <LinearLayout
-        android:id="@+id/amenitiesRow1"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="16dp"
-        android:orientation="horizontal"
-        app:layout_constraintTop_toBottomOf="@id/tvAmenitiesTitle">
+                <ImageView
+                    android:id="@+id/imgHero"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Foto do lugar"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/img_hero_beach" />
+
+                <ImageView
+                    android:id="@+id/ivBookmark"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="16dp"
+                    android:background="@drawable/bg_circle_white"
+                    android:contentDescription="Salvar lugar"
+                    android:elevation="2dp"
+                    android:padding="14dp"
+                    android:src="@drawable/ic_bookmark"
+                    app:tint="@color/redesign_forest" />
+
+                <TextView
+                    android:id="@+id/tvImageCounter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="16dp"
+                    android:background="@drawable/bg_redesign_glass_label"
+                    android:textColor="@color/redesign_forest"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="14dp"
+            app:cardBackgroundColor="@color/white"
+            app:cardCornerRadius="26dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/redesign_line"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="22dp">
+
+                <TextView
+                    android:id="@+id/tvPlaceName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Nome do local"
+                    android:textColor="@color/redesign_ink"
+                    android:textSize="27sp"
+                    app:fontFamily="@font/be_vietnam_pro_extrabold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="Avaliação"
+                        android:src="@drawable/ic_star_fill" />
+
+                    <TextView
+                        android:id="@+id/tvPlaceRating"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="Sem avaliações"
+                        android:textColor="@color/redesign_ink"
+                        android:textSize="14sp"
+                        app:fontFamily="@font/plus_jakarta_sans_bold" />
+
+                    <TextView
+                        android:id="@+id/tvPlaceRatingCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:text="(0)"
+                        android:textColor="@color/redesign_muted"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/ivLocationPin"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="Localização"
+                        android:src="@drawable/ic_location_pin"
+                        app:tint="@color/redesign_ocean" />
+
+                    <TextView
+                        android:id="@+id/tvPlaceCity"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:textColor="@color/redesign_muted"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/chipContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipType"
+                        style="@style/Widget.Material3.Chip.Assist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Local"
+                        android:textColor="@color/redesign_forest"
+                        app:chipBackgroundColor="@color/redesign_sky" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipRating"
+                        style="@style/Widget.Material3.Chip.Assist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="Avaliar"
+                        android:textColor="@color/white"
+                        app:chipBackgroundColor="@color/redesign_ocean" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="14dp"
+            app:cardBackgroundColor="@color/redesign_sky"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:id="@+id/tvAboutTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Sobre o lugar"
+                    android:textColor="@color/redesign_forest"
+                    android:textSize="18sp"
+                    app:fontFamily="@font/plus_jakarta_sans_bold" />
+
+                <TextView
+                    android:id="@+id/tvPlaceDescription"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:lineSpacingExtra="4dp"
+                    android:textColor="#0A5664"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
-            android:id="@+id/amenity1"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <ImageView
-                android:id="@+id/ivAmenity1Icon"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:contentDescription="Comodidade"
-                android:src="@drawable/ic_wifi" />
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="14dp"
+            android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tvAmenity1Name"
-                android:layout_width="wrap_content"
+                android:id="@+id/tvAmenitiesTitle"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Comodidade"
-                android:textColor="@color/viaja_text"
-                android:textSize="12sp" />
+                android:text="Comodidades"
+                android:textColor="@color/redesign_ink"
+                android:textSize="18sp"
+                app:fontFamily="@font/plus_jakarta_sans_bold" />
 
+            <LinearLayout
+                android:id="@+id/amenitiesRow1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/amenity1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:id="@+id/ivAmenity1Icon"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:contentDescription="Comodidade"
+                        android:src="@drawable/ic_wifi" />
+
+                    <TextView
+                        android:id="@+id/tvAmenity1Name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/redesign_ink"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/amenity2"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:id="@+id/ivAmenity2Icon"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:contentDescription="Comodidade"
+                        android:src="@drawable/ic_pool" />
+
+                    <TextView
+                        android:id="@+id/tvAmenity2Name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/redesign_ink"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/amenitiesRow2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/amenity3"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:id="@+id/ivAmenity3Icon"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:contentDescription="Comodidade"
+                        android:src="@drawable/ic_coffee" />
+
+                    <TextView
+                        android:id="@+id/tvAmenity3Name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/redesign_ink"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/amenity4"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:id="@+id/ivAmenity4Icon"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:contentDescription="Comodidade"
+                        android:src="@drawable/ic_ac" />
+
+                    <TextView
+                        android:id="@+id/tvAmenity4Name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/redesign_ink"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/amenity2"
-            android:layout_width="0dp"
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:visibility="gone">
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="14dp"
+            app:cardBackgroundColor="@color/white"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/redesign_line"
+            app:strokeWidth="1dp">
 
-            <ImageView
-                android:id="@+id/ivAmenity2Icon"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:contentDescription="Comodidade"
-                android:src="@drawable/ic_pool" />
-
-            <TextView
-                android:id="@+id/tvAmenity2Name"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Comodidade"
-                android:textColor="@color/viaja_text"
-                android:textSize="12sp" />
+                android:orientation="vertical"
+                android:padding="18dp">
 
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/tvLocationTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Localização"
+                    android:textColor="@color/redesign_ink"
+                    android:textSize="18sp"
+                    app:fontFamily="@font/plus_jakarta_sans_bold" />
 
+                <FrameLayout
+                    android:id="@+id/imgPlaceMap"
+                    android:layout_width="match_parent"
+                    android:layout_height="220dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@color/redesign_sky" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnStreetView"
+                        style="@style/Widget.Viaja.Journey.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="5dp"
+                        android:layout_weight="1"
+                        android:text="Street View"
+                        android:textColor="@color/redesign_ocean"
+                        app:strokeColor="@color/redesign_line" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnRoute"
+                        style="@style/Widget.Viaja.Journey.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:layout_weight="1"
+                        android:text="Traçar rota"
+                        android:textColor="@color/redesign_ocean"
+                        app:strokeColor="@color/redesign_line" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="14dp"
+            app:cardBackgroundColor="@color/redesign_coral"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:id="@+id/tvPriceLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Valor do catálogo · confira a unidade"
+                    android:textColor="@color/redesign_forest"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvPlacePrice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:text="Preço sob consulta"
+                    android:textColor="@color/redesign_forest"
+                    android:textSize="21sp"
+                    app:fontFamily="@font/plus_jakarta_sans_bold" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAddToTrip"
+                    style="@style/Widget.Viaja.Journey.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Adicionar à viagem"
+                    android:textColor="@color/white"
+                    app:backgroundTint="@color/redesign_forest" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnConsultSite"
+                    style="@style/Widget.Viaja.Journey.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Consultar site"
+                    android:textColor="@color/redesign_forest"
+                    app:backgroundTint="@color/white"
+                    app:strokeWidth="0dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/amenitiesRow2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="16dp"
-        android:orientation="horizontal"
-        app:layout_constraintTop_toBottomOf="@id/amenitiesRow1">
-
-        <LinearLayout
-            android:id="@+id/amenity3"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <ImageView
-                android:id="@+id/ivAmenity3Icon"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:contentDescription="Comodidade"
-                android:src="@drawable/ic_coffee" />
-
-            <TextView
-                android:id="@+id/tvAmenity3Name"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Comodidade"
-                android:textColor="@color/viaja_text"
-                android:textSize="12sp" />
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/amenity4"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <ImageView
-                android:id="@+id/ivAmenity4Icon"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:contentDescription="Comodidade"
-                android:src="@drawable/ic_ac" />
-
-            <TextView
-                android:id="@+id/tvAmenity4Name"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Comodidade"
-                android:textColor="@color/viaja_text"
-                android:textSize="12sp" />
-
-        </LinearLayout>
-
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/tvLocationTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="20dp"
-        android:text="Localização"
-        android:textColor="@color/viaja_text"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        app:fontFamily="@font/plus_jakarta_sans_bold"
-        app:layout_constraintTop_toBottomOf="@id/amenitiesRow2" />
-
-    <FrameLayout
-        android:id="@+id/imgPlaceMap"
-        android:layout_width="match_parent"
-        android:layout_height="200dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="16dp"
-        app:layout_constraintTop_toBottomOf="@id/tvLocationTitle" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnStreetView"
-        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-        android:layout_width="wrap_content"
-        android:layout_height="48dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="8dp"
-        android:text="Ver Street View"
-        android:textColor="@color/viaja_green"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/imgPlaceMap" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnRoute"
-        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-        android:layout_width="wrap_content"
-        android:layout_height="48dp"
-        android:layout_marginStart="8dp"
-        android:text="Traçar rota"
-        android:textColor="@color/viaja_green"
-        app:layout_constraintStart_toEndOf="@id/btnStreetView"
-        app:layout_constraintTop_toTopOf="@id/btnStreetView" />
-
-    <TextView
-        android:id="@+id/tvPriceLabel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
-        android:text="A partir de"
-        android:textColor="@color/viaja_gray"
-        android:textSize="14sp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnStreetView" />
-
-    <TextView
-        android:id="@+id/tvPlacePrice"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
-        android:layout_marginTop="16dp"
-        android:text="R$ 0,00 /noite"
-        android:textColor="@color/viaja_text"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        app:layout_constraintStart_toEndOf="@id/tvPriceLabel"
-        app:layout_constraintTop_toBottomOf="@id/btnStreetView" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnAddToTrip"
-        android:layout_width="0dp"
-        android:layout_height="56dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginEnd="8dp"
-        android:text="Adicionar à Viagem"
-        android:textColor="@color/white"
-        app:backgroundTint="@color/viaja_green"
-        app:cornerRadius="28dp"
-        app:layout_constraintTop_toBottomOf="@id/btnStreetView"
-        app:layout_constraintStart_toEndOf="@id/tvPlacePrice" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnConsultSite"
-        android:layout_width="0dp"
-        android:layout_height="56dp"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="12dp"
-        android:text="Consultar Site"
-        android:textColor="@color/white"
-        app:backgroundTint="@color/viaja_green"
-        app:cornerRadius="28dp"
-        app:layout_constraintTop_toBottomOf="@id/btnStreetView"
-        app:layout_constraintStart_toEndOf="@id/btnAddToTrip"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>
