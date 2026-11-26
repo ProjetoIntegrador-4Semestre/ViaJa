@@ -3,44 +3,98 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/vi_canvas"
-    android:orientation="vertical"
-    android:paddingTop="8dp">
+    android:background="@color/redesign_mint"
+    android:orientation="vertical">
 
-    <com.google.android.material.chip.Chip
-        android:id="@+id/savedCategory"
-        style="@style/Widget.Material3.Chip.Assist"
-        android:layout_width="wrap_content"
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
-        android:visibility="gone"
-        app:chipIcon="@drawable/ic_filter" />
+        android:layout_marginTop="12dp"
+        app:cardBackgroundColor="@color/redesign_sky"
+        app:cardCornerRadius="28dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="22dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_redesign_glass_label"
+                android:letterSpacing="0.08"
+                android:text="SUA CURADORIA"
+                android:textColor="@color/redesign_forest"
+                android:textSize="11sp"
+                app:fontFamily="@font/plus_jakarta_sans_bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Lugares que merecem voltar"
+                android:textColor="@color/redesign_forest"
+                android:textSize="26sp"
+                app:fontFamily="@font/be_vietnam_pro_extrabold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Reúna ideias agora e transforme-as em roteiro quando quiser."
+                android:textColor="#0A5664"
+                android:textSize="14sp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/savedCategory"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:textColor="@color/white"
+                android:visibility="gone"
+                app:chipBackgroundColor="@color/redesign_ocean"
+                app:chipIcon="@drawable/ic_filter"
+                app:chipIconTint="@color/white" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/savedProgress"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="4dp"
+        android:layout_marginTop="10dp"
         android:indeterminate="true"
-        android:visibility="gone" />
+        android:visibility="gone"
+        app:indicatorColor="@color/redesign_coral"
+        app:trackColor="@color/redesign_sky" />
 
     <TextView
         android:id="@+id/tvSavedStatus"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:accessibilityLiveRegion="polite"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="12dp"
-        android:textColor="@color/vi_muted"
-        android:textSize="14sp" />
+        android:paddingHorizontal="20dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="10dp"
+        android:textColor="@color/redesign_muted"
+        android:textSize="14sp"
+        app:fontFamily="@font/plus_jakarta_sans_bold" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/savedAction"
-        style="@style/Widget.Material3.Button.OutlinedButton"
-        android:layout_width="wrap_content"
+        style="@style/Widget.Viaja.Journey.Primary"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:minHeight="48dp"
-        android:visibility="gone" />
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="12dp"
+        android:minHeight="52dp"
+        android:visibility="gone"
+        app:backgroundTint="@color/redesign_ocean" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_saved"
@@ -48,8 +102,7 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingTop="4dp"
-        android:paddingBottom="8dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="10dp"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
-
 </LinearLayout>
