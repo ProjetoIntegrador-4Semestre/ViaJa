@@ -3,68 +3,123 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/vi_canvas"
+    android:background="@color/redesign_mint"
     android:focusableInTouchMode="true"
     android:orientation="vertical">
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/exploreSearchField"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="12dp"
-        android:hint="@string/explore_search_hint"
-        app:endIconMode="clear_text">
+        android:background="@color/redesign_forest"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="22dp">
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/exploreQuery"
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_redesign_glass_label"
+            android:letterSpacing="0.08"
+            android:text="MUNDO ABERTO"
+            android:textColor="@color/redesign_forest"
+            android:textSize="11sp"
+            app:fontFamily="@font/plus_jakarta_sans_bold" />
+
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:imeOptions="actionSearch"
-            android:inputType="text"
-            android:maxLines="1" />
-    </com.google.android.material.textfield.TextInputLayout>
+            android:layout_marginTop="16dp"
+            android:text="Descubra seu próximo lugar"
+            android:textColor="@color/white"
+            android:textSize="28sp"
+            app:fontFamily="@font/be_vietnam_pro_extrabold" />
 
-    <com.google.android.material.chip.ChipGroup
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="16dp"
-        app:chipSpacingHorizontal="8dp">
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/exploreSearch"
-            style="@style/Widget.Material3.Chip.Assist"
-            android:layout_width="wrap_content"
+        <TextView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/explore_search" />
+            android:layout_marginTop="6dp"
+            android:text="Pesquise livremente ou refine a rota com filtros."
+            android:textColor="#CDEEF3"
+            android:textSize="14sp" />
 
-        <com.google.android.material.chip.Chip
-            android:id="@+id/exploreFilters"
-            style="@style/Widget.Material3.Chip.Assist"
-            android:layout_width="wrap_content"
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/exploreSearchField"
+            style="@style/Widget.Material3.TextInputLayout.FilledBox"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/explore_filters"
-            android:visibility="gone"
-            app:chipIcon="@drawable/ic_filter" />
-    </com.google.android.material.chip.ChipGroup>
+            android:layout_marginTop="18dp"
+            android:hint="@string/explore_search_hint"
+            app:boxBackgroundColor="@color/white"
+            app:boxCornerRadiusBottomEnd="22dp"
+            app:boxCornerRadiusBottomStart="22dp"
+            app:boxCornerRadiusTopEnd="22dp"
+            app:boxCornerRadiusTopStart="22dp"
+            app:boxStrokeWidth="0dp"
+            app:boxStrokeWidthFocused="0dp"
+            app:endIconMode="clear_text"
+            app:hintTextColor="@color/redesign_muted">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/exploreQuery"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:minHeight="58dp"
+                android:textColor="@color/redesign_ink" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.chip.ChipGroup
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            app:chipSpacingHorizontal="8dp">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/exploreSearch"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/explore_search"
+                android:textColor="@color/redesign_forest"
+                app:chipBackgroundColor="@color/redesign_coral" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/exploreFilters"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/explore_filters"
+                android:textColor="@color/white"
+                android:visibility="gone"
+                app:chipBackgroundColor="@color/redesign_ocean"
+                app:chipIcon="@drawable/ic_filter"
+                app:chipIconTint="@color/white" />
+        </com.google.android.material.chip.ChipGroup>
+    </LinearLayout>
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/exploreProgress"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="4dp"
         android:indeterminate="true"
-        android:visibility="gone" />
+        android:visibility="gone"
+        app:indicatorColor="@color/redesign_coral"
+        app:trackColor="@color/redesign_sky" />
 
     <TextView
         android:id="@+id/exploreStatus"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:accessibilityLiveRegion="polite"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="8dp"
-        android:textColor="@color/vi_muted"
-        android:textSize="14sp" />
+        android:paddingHorizontal="20dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="10dp"
+        android:textColor="@color/redesign_muted"
+        android:textSize="14sp"
+        app:fontFamily="@font/plus_jakarta_sans_bold" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/exploreResults"
@@ -72,18 +127,18 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingTop="4dp"
-        android:paddingBottom="8dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="10dp"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/exploreResultsAction"
-        style="@style/Widget.Material3.Button.OutlinedButton"
+        style="@style/Widget.Viaja.Journey.Primary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="8dp"
-        android:minHeight="48dp"
-        android:visibility="gone" />
-
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="12dp"
+        android:minHeight="52dp"
+        android:visibility="gone"
+        app:backgroundTint="@color/redesign_ocean" />
 </LinearLayout>
