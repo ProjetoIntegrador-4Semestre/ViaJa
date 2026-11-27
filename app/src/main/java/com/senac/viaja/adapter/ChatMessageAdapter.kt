@@ -28,7 +28,7 @@ class ChatMessageAdapter(private val items: List<ChatMessage>) : RecyclerView.Ad
         val gravity = if (message.isUser) Gravity.END else Gravity.START
         (holder.itemView as LinearLayout).gravity = gravity
         holder.bubble.setBackgroundResource(if (message.isUser) R.drawable.vi_bubble_user else R.drawable.vi_bubble_assistant)
-        val color = ContextCompat.getColor(holder.itemView.context, if (message.isUser) R.color.white else R.color.vi_ink)
+        val color = ContextCompat.getColor(holder.itemView.context, if (message.isUser) R.color.white else R.color.redesign_ink)
         holder.author.text = if (message.isUser) "Você" else if(message.delivery=="local") "Vi · Apresentação" else "Vi"
         holder.author.setTextColor(color)
         holder.text.setTextColor(color)
