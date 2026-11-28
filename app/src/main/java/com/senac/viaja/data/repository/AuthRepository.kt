@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.senac.viaja.data.model.*
 import com.senac.viaja.data.remote.ApiClient
+import com.senac.viaja.data.remote.retryAfterMessage
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -44,6 +45,10 @@ class AuthRepository(context: Context) {
                     val token = AuthToken(token = rawToken!!, user = user)
                     try { saveSession(token); onSuccess(token) } catch(error:Exception) { onError("Não foi possível proteger a sessão neste dispositivo.") }
                 } else {
+                    if (response.code() == 429) {
+                        onError(retryAfterMessage(response.headers()["Retry-After"]))
+                        return
+                    }
                     val errorMsg = response.errorBody()?.string() ?: "Credenciais inválidas ou erro no servidor"
                     onError(errorMsg)
                 }
@@ -67,6 +72,10 @@ class AuthRepository(context: Context) {
                 if (response.isSuccessful) {
                     onSuccess()
                 } else {
+                    if (response.code() == 429) {
+                        onError(retryAfterMessage(response.headers()["Retry-After"]))
+                        return
+                    }
                     val errorMsg = response.errorBody()?.string() ?: "Erro ao registrar na API"
                     onError(errorMsg)
                 }

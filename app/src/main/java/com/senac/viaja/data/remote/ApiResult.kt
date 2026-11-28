@@ -9,7 +9,7 @@ internal fun <T> Call<T>.deliver(success: (T)->Unit,error: (String)->Unit){
                 403->"A operação exige confirmação de acesso ou um plano com esse recurso.";
                 404,405->"Este recurso ainda não está disponível no servidor.";
                 409->"Os dados mudaram. Atualize e confira antes de tentar novamente.";
-                429->"Limite de uso atingido. Tente mais tarde.";
+                429->retryAfterMessage(response.headers()["Retry-After"]);
                 503->"O serviço está temporariamente indisponível.";
                 else->"Não foi possível concluir (${response.code()}). Seus dados foram mantidos."
             })

@@ -94,7 +94,8 @@ data class TripRequest(
     val endDate: String?,
     val budgetCents: Long?,
     val cityId: Long? = null,
-    val status: String? = null
+    val status: String? = null,
+    val clientRequestId: String? = null
 )
 
 data class TripResponse(

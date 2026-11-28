@@ -7,6 +7,7 @@ import com.senac.viaja.data.model.TripRequest
 import com.senac.viaja.data.model.TripResponse
 import com.senac.viaja.data.repository.CityRepository
 import com.senac.viaja.data.repository.TripRepository
+import java.util.UUID
 
 class TripEditorViewModel : ViewModel() {
     val changed = MutableLiveData(0)
@@ -26,6 +27,7 @@ class TripEditorViewModel : ViewModel() {
     var saved: TripResponse? = null
     var hasStops = false
     private var initialized = false
+    private var pendingCreation: TripRequest? = null
     private val trips = TripRepository()
 
     fun initialize(id: Long?, userId: Long, defaultMode: String?) {
@@ -90,8 +92,12 @@ class TripEditorViewModel : ViewModel() {
                 require(!stopsExist || selectedCity == original?.cityId) { "Remova as paradas antes de trocar o destino." }
                 TripFormRules.validate(name, start, end, budget, lastDay)
             }.getOrElse { fail(it.message ?: "Revise os dados."); return }
-            val request = TripRequest(ownerId, values.name, mode, values.startDate, values.endDate, values.budgetCents, selectedCity, original?.status)
-            val success: (TripResponse) -> Unit = { saved = it; busy = false; notifyChanged() }
+            val baseRequest = TripRequest(ownerId, values.name, mode, values.startDate, values.endDate, values.budgetCents, selectedCity, original?.status)
+            val request = if (id == null) {
+                pendingCreation?.takeIf { it.copy(clientRequestId = null) == baseRequest }
+                    ?: baseRequest.copy(clientRequestId = UUID.randomUUID().toString()).also { pendingCreation = it }
+            } else baseRequest
+            val success: (TripResponse) -> Unit = { pendingCreation = null; saved = it; busy = false; notifyChanged() }
             if (id == null) trips.create(request, success, ::fail) else trips.update(id, request, success, ::fail)
         }
         if (id == null) send(0, false)

@@ -91,6 +91,7 @@ class PlaceViewModel(application: Application) : AndroidViewModel(application) {
 class TripViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = TripRepository()
+    private var pendingCreation: com.senac.viaja.data.model.TripRequest? = null
 
     private val _trips = MutableLiveData<List<Trip>>()
     val trips: LiveData<List<Trip>> = _trips
@@ -136,9 +137,13 @@ class TripViewModel(application: Application) : AndroidViewModel(application) {
 
     fun createTrip(userId: Long, name: String, mode: String, cityId: Long) {
         _loading.value = true
+        val baseRequest = com.senac.viaja.data.model.TripRequest(userId, name, mode, null, null, null, cityId)
+        val request = pendingCreation?.takeIf { it.copy(clientRequestId = null) == baseRequest }
+            ?: baseRequest.copy(clientRequestId = java.util.UUID.randomUUID().toString()).also { pendingCreation = it }
         repository.create(
-            com.senac.viaja.data.model.TripRequest(userId, name, mode, null, null, null, cityId),
+            request,
             { trip ->
+                pendingCreation = null
                 _loading.value = false
                 _trip.value = trip
             },
