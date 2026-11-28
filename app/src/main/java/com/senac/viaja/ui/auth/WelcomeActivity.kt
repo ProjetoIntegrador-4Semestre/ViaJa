@@ -13,7 +13,6 @@ import com.google.android.material.card.MaterialCardView
 import com.senac.viaja.R
 import com.senac.viaja.data.repository.AuthRepository
 import com.senac.viaja.ui.main.HomeActivity
-import com.senac.viaja.ui.main.MainActivity
 
 class WelcomeActivity : AppCompatActivity() {
 

@@ -33,8 +33,8 @@ class PlaceViewModel(application: Application) : AndroidViewModel(application) {
     private val _loading = MutableLiveData<Boolean>(false)
     val loading: LiveData<Boolean> = _loading
 
-    private val _error = MutableLiveData<String>()
-    val error: LiveData<String> = _error
+    private val _error = MutableLiveData<String?>()
+    val error: LiveData<String?> = _error
 
     fun search(query: String) {
         _loading.value = true
@@ -276,8 +276,8 @@ class CityViewModel(application: Application) : AndroidViewModel(application) {
     private val _loading = MutableLiveData<Boolean>(false)
     val loading: LiveData<Boolean> = _loading
 
-    private val _error = MutableLiveData<String>()
-    val error: LiveData<String> = _error
+    private val _error = MutableLiveData<String?>()
+    val error: LiveData<String?> = _error
 
     fun list() {
         _loading.value = true

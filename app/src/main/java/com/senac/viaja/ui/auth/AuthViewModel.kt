@@ -15,11 +15,11 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     private val _loading = MutableLiveData<Boolean>(false)
     val loading: LiveData<Boolean> = _loading
 
-    private val _error = MutableLiveData<String>()
-    val error: LiveData<String> = _error
+    private val _error = MutableLiveData<String?>()
+    val error: LiveData<String?> = _error
 
-    private val _user = MutableLiveData<ViajaUser>()
-    val user: LiveData<ViajaUser> = _user
+    private val _user = MutableLiveData<ViajaUser?>()
+    val user: LiveData<ViajaUser?> = _user
 
     private val _registerSuccess = MutableLiveData<Boolean>()
     val registerSuccess: LiveData<Boolean> = _registerSuccess

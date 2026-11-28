@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="ProfileInterestChip">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
@@ -23,7 +23,7 @@
         <item name="colorOnSurface">@color/vi_ink</item>
         <item name="colorOnSurfaceVariant">@color/vi_muted</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
         <item name="android:windowBackground">@color/vi_canvas</item>
     </style>
     <style name="Theme.Viaja.Journey" parent="Theme.Viaja.Vi" />

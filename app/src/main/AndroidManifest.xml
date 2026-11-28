@@ -36,10 +36,6 @@
         <activity android:name=".ui.trips.TripResourcesActivity" android:exported="false" />
         <activity android:name=".ui.trips.OfflineTripsActivity" android:exported="false" />
         <activity
-            android:name=".ui.main.MainActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
             android:name=".ui.profile.PremiumActivity"
             android:exported="true"
             android:launchMode="singleTop">
