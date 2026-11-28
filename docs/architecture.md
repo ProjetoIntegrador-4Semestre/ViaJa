@@ -54,7 +54,7 @@ JWT autentica; cada recurso pessoal confere o proprietário. Interesses, notas/m
 
 Google usa navegador do sistema, PKCE, nonce/state e verificação de assinatura/claims no servidor. O app consulta o resultado com segredo independente; JWT não circula em URLs. Contas existentes só são vinculadas automaticamente quando o Google é autoridade do e-mail (Gmail/domínio verificado); e-mail externo exige entrada apropriada, sem vínculo silencioso.
 
-Offline mantém o acesso local da última conta após expiração da sessão; logout explícito/401 revogam esse acesso. Arquivos não são apagados por expiração do Premium, mas novos downloads completos exigem direito no servidor. Arquivos são privados pelo sandbox Android, sem criptografia extra dos conteúdos JSON; não confundir com a proteção adicional do JWT.
+Offline permanece vinculado à conta autenticada e só aparece dentro do perfil; as telas de boas-vindas e login não expõem viagens baixadas. Logout explícito/401 revogam o acesso local. Arquivos não são apagados por expiração do Premium, mas novos downloads completos exigem direito no servidor. Arquivos são privados pelo sandbox Android, sem criptografia extra dos conteúdos JSON; não confundir com a proteção adicional do JWT.
 
 ## Execução
 

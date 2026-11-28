@@ -264,10 +264,14 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/homeTripNoteCard"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginStart="7dp"
                     android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     app:cardBackgroundColor="@color/redesign_sand"
                     app:cardCornerRadius="24dp"
                     app:cardElevation="0dp"
@@ -279,20 +283,38 @@
                         android:orientation="vertical"
                         android:padding="18dp">
 
-                        <TextView
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:letterSpacing="0.06"
-                            android:text="NOTA DA VIAGEM"
-                            android:textColor="@color/redesign_coral_dark"
-                            android:textSize="12sp"
-                            app:fontFamily="@font/plus_jakarta_sans_bold" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:letterSpacing="0.06"
+                                android:text="NOTA DA VIAGEM"
+                                android:textColor="@color/redesign_coral_dark"
+                                android:textSize="12sp"
+                                app:fontFamily="@font/plus_jakarta_sans_bold" />
+
+                            <ImageButton
+                                android:id="@+id/homeTripNoteEdit"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="Editar nota da viagem"
+                                android:padding="12dp"
+                                android:src="@drawable/ic_edit_note"
+                                app:tint="@color/redesign_forest" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/homeTripNote"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="4dp"
                             android:lineSpacingExtra="3dp"
                             android:maxLines="7"
                             android:textColor="@color/redesign_ink"

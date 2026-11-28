@@ -20,6 +20,7 @@ import com.senac.viaja.ui.auth.LoginActivity
 import com.senac.viaja.ui.places.AiTripChatActivity
 import com.senac.viaja.ui.places.PlaceDetailsActivity
 import com.senac.viaja.ui.trips.TripItineraryActivity
+import com.senac.viaja.ui.trips.TripNotebookActivity
 import com.senac.viaja.ui.trips.displayTime
 import com.senac.viaja.ui.trips.previewStop
 import java.text.SimpleDateFormat
@@ -165,16 +166,31 @@ class HomeActivity : AppCompatActivity() {
         findViewById<View>(R.id.homeRetryStop).setOnClickListener { loadStop(tripId, trip.startDate, version, userId) }
         loadStop(tripId, trip.startDate, version, userId)
         val note = findViewById<TextView>(R.id.homeTripNote)
+        val noteCard = findViewById<View>(R.id.homeTripNoteCard)
+        val noteEdit = findViewById<View>(R.id.homeTripNoteEdit)
+        note.maxLines = 7
+        noteCard.setOnClickListener { note.maxLines = Int.MAX_VALUE }
+        noteEdit.setOnClickListener { openTripNoteEditor(tripId) }
         note.text = "Carregando nota da viagem…"
         trips.notes(tripId, { notes ->
             if (isCurrent(version, userId)) {
-                note.text = notes.firstNotNullOfOrNull { it.note?.takeIf(String::isNotBlank) }
-                    ?: "Nenhuma nota nesta viagem."
+                val currentNote = notes.firstOrNull { !it.note.isNullOrBlank() }
+                note.text = currentNote?.note ?: "Nenhuma nota nesta viagem."
+                noteEdit.setOnClickListener {
+                    openTripNoteEditor(tripId, currentNote?.id, currentNote?.note)
+                }
             }
         }, {
             if (isCurrent(version, userId)) note.text = "Nota da viagem indisponível."
         })
         bindVi(trip)
+    }
+
+    private fun openTripNoteEditor(tripId: Long, noteId: Long? = null, noteText: String? = null) {
+        startActivity(Intent(this, TripNotebookActivity::class.java)
+            .putExtra(TripNotebookActivity.TRIP_ID, tripId)
+            .putExtra(TripNotebookActivity.NOTE_ID, noteId ?: -1L)
+            .putExtra(TripNotebookActivity.NOTE_TEXT, noteText))
     }
 
     private fun loadStop(tripId: Long, startDate: String?, version: Int, userId: Long) {

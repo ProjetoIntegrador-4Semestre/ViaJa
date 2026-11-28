@@ -13,7 +13,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.textfield.TextInputEditText
-import com.senac.viaja.data.repository.AuthRepository
 import com.senac.viaja.R
 import com.senac.viaja.data.model.ViajaUser
 import com.senac.viaja.ui.auth.AuthViewModel
@@ -102,14 +101,6 @@ class LoginActivity : AppCompatActivity() {
                 .putExtra(RETURN_TO_SUBSCRIPTION, intent.getBooleanExtra(RETURN_TO_SUBSCRIPTION, false)))
         }
     }
-    override fun onResume() {
-        super.onResume()
-        findViewById<android.view.View>(R.id.btnOfflineLogin)?.apply {
-            visibility=if(AuthRepository(this@LoginActivity).offlineOwner()!=null) android.view.View.VISIBLE else android.view.View.GONE
-            setOnClickListener { startActivity(Intent(this@LoginActivity,com.senac.viaja.ui.trips.OfflineTripsActivity::class.java)) }
-        }
-    }
-
     companion object {
         internal const val RETURN_TO_SUBSCRIPTION = "return_to_subscription"
 

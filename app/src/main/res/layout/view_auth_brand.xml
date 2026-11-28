@@ -7,8 +7,8 @@
     android:orientation="horizontal">
 
     <ImageView
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
         android:importantForAccessibility="no"
         android:scaleType="fitCenter"
         android:src="@drawable/viaja_circle" />
@@ -19,6 +19,6 @@
         android:layout_marginStart="8dp"
         android:text="@string/viaja_brand_name"
         android:textColor="@color/white"
-        android:textSize="26sp"
+        android:textSize="30sp"
         app:fontFamily="@font/be_vietnam_pro_extrabold" />
 </LinearLayout>

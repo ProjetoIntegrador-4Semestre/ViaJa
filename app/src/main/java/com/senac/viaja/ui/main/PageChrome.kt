@@ -54,10 +54,11 @@ internal fun AppCompatActivity.setPageContent(
     val titleView = root.findViewById<TextView>(R.id.pageTitle)
     if (tab == PageTab.HOME && topLevel) {
         titleView.setText(R.string.viaja_brand_name)
+        titleView.textSize = 22f
         val symbol = AppCompatResources.getDrawable(this, R.drawable.viaja_circle)?.apply {
-            setBounds(0, 0, 24.dp, 24.dp)
+            setBounds(0, 0, 32.dp, 32.dp)
         }
-        titleView.compoundDrawablePadding = 8.dp
+        titleView.compoundDrawablePadding = 10.dp
         titleView.setCompoundDrawablesRelative(symbol, null, null, null)
     } else {
         titleView.text = title

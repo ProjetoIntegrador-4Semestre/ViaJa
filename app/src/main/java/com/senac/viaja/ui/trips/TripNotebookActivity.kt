@@ -17,6 +17,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.senac.viaja.R
+import com.senac.viaja.data.model.NotebookNote
 import com.senac.viaja.data.repository.AuthRepository
 import com.senac.viaja.ui.main.setPageContent
 
@@ -46,6 +47,10 @@ class TripNotebookActivity : AppCompatActivity() {
             showCounter()
         }
         model.changed.observe(this) { render() }
+        if (newModel) {
+            val noteId = intent.getLongExtra(NOTE_ID, -1L)
+            if (noteId > 0) model.openNote(NotebookNote(noteId, intent.getStringExtra(NOTE_TEXT)))
+        }
         findViewById<View>(R.id.notebookAddNote).setOnClickListener { if (isOwner()) model.openNote() else finish() }
         findViewById<View>(R.id.notebookAddItem).setOnClickListener { if (isOwner()) model.openItem() else finish() }
         findViewById<View>(R.id.notebookSave).setOnClickListener { if (isOwner()) model.saveEditor() else finish() }
@@ -194,5 +199,7 @@ class TripNotebookActivity : AppCompatActivity() {
         const val TRIP_ID = "notebook_trip_id"
         const val LOCAL_ID = "notebook_local_id"
         const val CONTEXT_NAME = "notebook_context_name"
+        const val NOTE_ID = "notebook_note_id"
+        const val NOTE_TEXT = "notebook_note_text"
     }
 }

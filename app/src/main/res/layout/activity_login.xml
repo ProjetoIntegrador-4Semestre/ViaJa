@@ -193,16 +193,6 @@
                         app:iconSize="22dp"
                         app:iconTint="@null" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnOfflineLogin"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:text="Ler viagens baixadas"
-                        android:textColor="@color/vi_primary"
-                        android:visibility="gone" />
-
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

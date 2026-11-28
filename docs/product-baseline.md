@@ -52,7 +52,7 @@ A Vi gera ou revisa um rascunho usando contexto da viagem, interesses e lugares 
 
 A quota conta uma geração ou revisão substancial concluída, não cada mensagem. Falhas do provedor não consomem cota. Limitar entrada/saída e duração do roteiro; modelo e preços precisam de verificação na integração, sem versões herdadas de prompts antigos. Histórico de sessões foi autorizado em 17/11/2026; em 18/11, sessões remotas e rascunhos locais por conta têm implementação, conforme [experiência da Vi](vi-assistant.md). Personalização automática por viagens antigas continua futura. Há teto operacional separado de interações diárias, explicitado na Vi.
 
-PDF básico contém o itinerário. O pacote completo inclui roteiro, notas/checklists e resumo de gastos. Offline é leitura de uma viagem baixada explicitamente; não inclui sincronização colaborativa, mapas offline, IA ou clima sem conexão. Arquivos já exportados/baixados não são apagados por cancelamento; produzir/atualizar novos pacotes Premium exige acesso vigente.
+PDF básico contém o itinerário. O pacote completo inclui roteiro, notas/checklists e resumo de gastos. Offline é leitura de uma viagem baixada explicitamente dentro da conta autenticada; o atalho não aparece antes do login. Não inclui sincronização colaborativa, mapas offline, IA ou clima sem conexão. Arquivos já exportados/baixados não são apagados por cancelamento; produzir/atualizar novos pacotes Premium exige acesso vigente.
 
 ## Gratuito e Premium
 

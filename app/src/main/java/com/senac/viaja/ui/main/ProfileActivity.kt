@@ -159,7 +159,6 @@ class ProfileActivity : AppCompatActivity() {
     }
 
     private fun showIdentity(user: ViajaUser?) {
-        val status = getString(if (user == null) R.string.profile_guest else R.string.profile_signed_in)
         findViewById<TextView>(R.id.tvProfileName).text =
             user?.name?.takeIf { it.isNotBlank() } ?: getString(R.string.profile_traveler)
         findViewById<TextView>(R.id.tvProfileRole).setText(
@@ -167,7 +166,6 @@ class ProfileActivity : AppCompatActivity() {
         )
         findViewById<TextView>(R.id.tvProfileEmail).text =
             getString(R.string.profile_email, user?.email ?: getString(R.string.profile_email_missing))
-        findViewById<TextView>(R.id.tvProfileStatus).text = getString(R.string.profile_account_status, status)
         findViewById<MaterialButton>(R.id.btnEditProfile).setText(
             if (user == null) R.string.profile_login else R.string.profile_edit
         )
