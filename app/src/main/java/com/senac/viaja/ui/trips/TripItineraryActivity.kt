@@ -21,6 +21,8 @@ import com.senac.viaja.data.repository.AuthRepository
 import com.senac.viaja.ui.main.PAGE_TAB_EXTRA
 import com.senac.viaja.ui.main.PageTab
 import com.senac.viaja.ui.main.setPageContent
+import com.senac.viaja.ui.main.setPageRefresh
+import com.senac.viaja.ui.main.finishPageRefresh
 import com.senac.viaja.ui.places.AiTripChatActivity
 import com.senac.viaja.ui.places.PlaceDetailsActivity
 import java.util.Locale
@@ -37,6 +39,7 @@ class TripItineraryActivity : AppCompatActivity() {
         val owner = AuthRepository(this).getUser()?.id ?: run { finish(); return }
         val id = intent.getLongExtra(TRIP_ID, -1L).takeIf { it > 0 } ?: run { finish(); return }
         title = setPageContent(R.layout.activity_trip_itinerary, "Roteiro", null) { closeEditor() }
+        setPageRefresh { reload() }
         model = ViewModelProvider(this)[ItineraryViewModel::class.java]
         model.tripId = id
         if (!model.ready && savedInstanceState?.getLong("draft_owner") == owner) restoredDraft = savedInstanceState
@@ -46,7 +49,6 @@ class TripItineraryActivity : AppCompatActivity() {
             override fun handleOnBackPressed() = closeEditor()
         })
         model.changed.observe(this) { render() }
-        findViewById<View>(R.id.itineraryRetry).setOnClickListener { reload() }
         findViewById<View>(R.id.itinerarySave).setOnClickListener { if (isOwner()) model.save() else finish() }
         findViewById<View>(R.id.itineraryPrevious).setOnClickListener { model.selectDay(model.selectedDay - 1) }
         findViewById<View>(R.id.itineraryNext).setOnClickListener { model.selectDay(model.selectedDay + 1) }
@@ -104,6 +106,7 @@ class TripItineraryActivity : AppCompatActivity() {
             }
         }
         val busy = model.loading || model.saving
+        if (!model.loading) finishPageRefresh()
         title.text = model.trip?.name ?: "Roteiro"
         findViewById<TextView>(R.id.itineraryTripName).text = model.trip?.let { TripFormRules.datesLabel(it.startDate, it.endDate) }.orEmpty()
         findViewById<View>(R.id.itineraryLoading).isVisible = busy || model.catalogLoading
@@ -117,7 +120,6 @@ class TripItineraryActivity : AppCompatActivity() {
             }
             isVisible = text.isNotBlank()
         }
-        findViewById<View>(R.id.itineraryRetry).isVisible = !busy && (model.error != null || model.ready)
         findViewById<TextView>(R.id.itineraryAvailability).text = when {
             !model.ready -> ""
             !model.fullEditing -> "Edição completa indisponível no momento. Horário e conclusão continuam disponíveis."

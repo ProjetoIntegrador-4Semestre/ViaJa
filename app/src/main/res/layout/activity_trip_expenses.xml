@@ -27,13 +27,6 @@
             android:text=""
             android:textSize="14sp"
             android:textColor="@color/vi_warning" />
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/expensesRefresh"
-            style="@style/Widget.Viaja.Journey.Secondary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Atualizar gastos" />
         <LinearLayout
             android:id="@+id/expensesSummary"
             android:layout_width="match_parent"

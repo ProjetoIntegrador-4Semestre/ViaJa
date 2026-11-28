@@ -9,12 +9,14 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.*
 import androidx.core.view.*
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.slider.Slider
 import com.senac.viaja.R
 import com.senac.viaja.adapter.ChatMessageAdapter
 import com.senac.viaja.data.repository.AuthRepository
 import com.senac.viaja.data.remote.*
 import com.senac.viaja.ui.main.*
 import com.senac.viaja.ui.trips.ItineraryRules
+import com.senac.viaja.ui.profile.TravelPreference
 class AiTripChatActivity:AppCompatActivity(){
     private lateinit var state:AiChatState;
     private lateinit var input:EditText;
@@ -61,15 +63,7 @@ class AiTripChatActivity:AppCompatActivity(){
             menu(it)
         };
         findViewById<View>(R.id.tvAiEditContext).setOnClickListener{
-            MaterialAlertDialogBuilder(this).setItems(arrayOf("Turismo","Trabalho","Ritmo tranquilo","Ritmo equilibrado","Ritmo intenso")){
-                _,i->when(i){
-                    0->state.session.mode="tourism";
-                    1->state.session.mode="work";
-                    else->state.session.pace=listOf("Tranquilo","Equilibrado","Intenso")[i-2]
-                };
-                state.persist();
-                render()
-            }.show()
+            showContextPreference()
         };
         findViewById<View>(R.id.btnAiSend).setOnClickListener{
             if(state.busy)state.cancel()else state.send()
@@ -106,7 +100,7 @@ class AiTripChatActivity:AppCompatActivity(){
             "Conversa livre"
         };
         findViewById<View>(R.id.tvAiEditContext).isEnabled=!state.busy;
-        findViewById<TextView>(R.id.viContextDetail).text="${if(state.session.mode=="work")"Trabalho" else "Turismo"} · ${state.session.pace}";
+        findViewById<TextView>(R.id.viContextDetail).text="${TravelPreference.label(state.session.preferenceLevel)} · ${state.session.pace}";
         val list=findViewById<RecyclerView>(R.id.recycler_ai_chat);
         if(list.layoutManager==null)list.layoutManager=LinearLayoutManager(this).apply{
             stackFromEnd=true
@@ -116,7 +110,7 @@ class AiTripChatActivity:AppCompatActivity(){
         val quota=state.quota;
         findViewById<TextView>(R.id.viServiceStatus).text=state.error?:if(state.busy)"A Vi está preparando a resposta…" else if(quota?.available==true)"${quota.remaining} gerações · renovação ${quota.renewsAt.take(10)} · ${quota.dailyRemaining} mensagens restantes hoje" else "A assistente está temporariamente indisponível. Seu rascunho foi preservado."
         findViewById<com.google.android.material.button.MaterialButton>(R.id.btnAiSend).apply{
-            setIconResource(if(state.busy)R.drawable.ic_stop else R.drawable.ic_arrow_right);
+            text=if(state.busy)"Parar" else "Enviar";
             isEnabled=state.busy||input.text.isNotBlank();
             contentDescription=if(state.busy)"Interromper espera" else "Enviar mensagem"
         };
@@ -168,13 +162,12 @@ class AiTripChatActivity:AppCompatActivity(){
             menu.add("Histórico e sincronização");
             menu.add("Gerar proposta de roteiro");
             menu.add("Retomar último pedido");
-            menu.add("Atualizar disponibilidade");
             menu.add("Excluir conversa");
             setOnMenuItemClickListener{
                 when(it.title.toString()){
                     "Nova conversa"->{
                         val old=state.session;
-                        state.create(old.tripId,old.tripName,old.mode)
+                        state.create(old.tripId,old.tripName,old.mode,old.preferenceLevel)
                     };
                     "Histórico e sincronização"->{
                         state.remoteHistory{
@@ -195,7 +188,6 @@ class AiTripChatActivity:AppCompatActivity(){
                             input.setText(it.text)
                         }
                     };
-                    "Atualizar disponibilidade"->state.refreshQuota();
                     "Excluir conversa"->MaterialAlertDialogBuilder(this@AiTripChatActivity).setTitle("Excluir esta conversa?").setNegativeButton("Manter",null).setPositiveButton("Excluir"){
                         _,_->state.delete()
                     }.show()
@@ -203,5 +195,29 @@ class AiTripChatActivity:AppCompatActivity(){
                 true
             }
         }.show()
+    }
+
+    private fun showContextPreference(){
+        val content=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(24.dp,8.dp,24.dp,0)}
+        val name=content.words(TravelPreference.label(state.session.preferenceLevel),18f)
+        val detail=content.words(TravelPreference.description(state.session.preferenceLevel),13f)
+        val slider=Slider(this).apply{
+            valueFrom=0f
+            valueTo=100f
+            stepSize=25f
+            value=state.session.preferenceLevel.toFloat()
+            addOnChangeListener{_,newValue,_->
+                name.text=TravelPreference.label(newValue.toInt())
+                detail.text=TravelPreference.description(newValue.toInt())
+            }
+        }
+        content.addView(slider)
+        MaterialAlertDialogBuilder(this).setTitle("Ritmo desta conversa").setView(content)
+            .setNegativeButton("Cancelar",null).setPositiveButton("Aplicar"){_,_->
+                state.session.preferenceLevel=slider.value.toInt()
+                state.session.mode=TravelPreference.mode(state.session.preferenceLevel)
+                state.persist()
+                render()
+            }.show()
     }
 }

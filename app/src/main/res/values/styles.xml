@@ -10,14 +10,15 @@
         <item name="android:paddingEnd">9dp</item>
         <item name="android:paddingBottom">7dp</item>
         <item name="android:textColor">@color/redesign_forest</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textSize">11sp</item>
     </style>
     <style name="Theme.Viaja.Vi" parent="Theme.Material3.Light.NoActionBar">
         <item name="android:fontFamily">@font/plus_jakarta_sans_regular</item>
         <item name="fontFamily">@font/plus_jakarta_sans_regular</item>
-        <item name="colorPrimary">@color/vi_primary</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <item name="colorSecondary">@color/vi_primary</item>
+        <item name="colorPrimary">@color/redesign_coral</item>
+        <item name="colorOnPrimary">@color/redesign_forest</item>
+        <item name="colorSecondary">@color/redesign_ocean</item>
         <item name="colorSurface">@color/vi_canvas</item>
         <item name="colorOnSurface">@color/vi_ink</item>
         <item name="colorOnSurfaceVariant">@color/vi_muted</item>
@@ -27,15 +28,20 @@
     </style>
     <style name="Theme.Viaja.Journey" parent="Theme.Viaja.Vi" />
     <style name="Widget.Viaja.Journey.Primary" parent="Widget.Material3.Button">
-        <item name="backgroundTint">@color/vi_primary</item>
-        <item name="android:textColor">@color/white</item>
+        <item name="backgroundTint">@color/redesign_coral</item>
+        <item name="android:textColor">@color/redesign_forest</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">@font/plus_jakarta_sans_bold</item>
         <item name="cornerRadius">18dp</item>
-        <item name="android:minHeight">52dp</item>
+        <item name="android:minHeight">56dp</item>
     </style>
     <style name="Widget.Viaja.Journey.Secondary" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="android:textColor">@color/vi_primary</item>
-        <item name="strokeColor">@color/vi_border</item>
+        <item name="android:textColor">@color/redesign_forest</item>
+        <item name="strokeColor">@color/redesign_line</item>
+        <item name="strokeWidth">2dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="fontFamily">@font/plus_jakarta_sans_bold</item>
         <item name="cornerRadius">18dp</item>
-        <item name="android:minHeight">48dp</item>
+        <item name="android:minHeight">52dp</item>
     </style>
 </resources>

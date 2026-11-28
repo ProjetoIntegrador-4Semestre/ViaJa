@@ -18,6 +18,7 @@ import com.senac.viaja.data.repository.SavedRepository
 import com.senac.viaja.data.repository.TripRepository
 import com.senac.viaja.ui.auth.LoginActivity
 import com.senac.viaja.ui.places.AiTripChatActivity
+import com.senac.viaja.ui.places.CatalogImages
 import com.senac.viaja.ui.places.PlaceDetailsActivity
 import com.senac.viaja.ui.trips.TripItineraryActivity
 import com.senac.viaja.ui.trips.TripNotebookActivity
@@ -47,8 +48,8 @@ class HomeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setPageContent(R.layout.activity_home, "Início", PageTab.HOME, topLevel = true)
+        setPageRefresh { loadHome() }
 
-        findViewById<View>(R.id.homeRetry).setOnClickListener { loadHome() }
         findViewById<View>(R.id.homeExplore).setOnClickListener {
             startActivity(Intent(this, ExploreActivity::class.java))
         }
@@ -89,7 +90,7 @@ class HomeActivity : AppCompatActivity() {
         val userId = auth.getUser()?.id
         findViewById<View>(R.id.homeTrip).isVisible = false
         findViewById<View>(R.id.homeState).isVisible = true
-        findViewById<View>(R.id.homeRetryStop).isVisible = false
+        CatalogImages.show(findViewById(R.id.homeTripHero), null)
         bindVi(null)
         loadSavedPreview(userId, version)
         if (userId == null) {
@@ -107,7 +108,7 @@ class HomeActivity : AppCompatActivity() {
         }, {
             if (isLatestRequest(version)) {
                 if (auth.getUser()?.id == userId) {
-                    showState("Não foi possível carregar suas viagens", "Confira a conexão e tente novamente.", retry = true)
+                    showState("Não foi possível carregar suas viagens", "Confira a conexão e puxe a tela para baixo para atualizar.")
                 } else {
                     loadHome()
                 }
@@ -123,11 +124,11 @@ class HomeActivity : AppCompatActivity() {
         findViewById<View>(R.id.homeLogin).isVisible = visitor
     }
 
-    private fun showState(title: String, detail: String, loading: Boolean = false, retry: Boolean = false) {
+    private fun showState(title: String, detail: String, loading: Boolean = false) {
+        if (!loading) finishPageRefresh()
         findViewById<TextView>(R.id.homeStateTitle).text = title
         findViewById<TextView>(R.id.homeStateDetail).text = detail
         findViewById<View>(R.id.homeLoading).isVisible = loading
-        findViewById<View>(R.id.homeRetry).isVisible = retry
         findViewById<View>(R.id.homeExplore).isVisible = false
         findViewById<View>(R.id.homeLogin).isVisible = false
     }
@@ -135,6 +136,7 @@ class HomeActivity : AppCompatActivity() {
     private fun showTrip(trip: Trip, today: String, version: Int, userId: Long) {
         val tripId = trip.id?.toLongOrNull() ?: return
         findViewById<View>(R.id.homeState).isVisible = false
+        finishPageRefresh()
         findViewById<View>(R.id.homeTrip).isVisible = true
         findViewById<TextView>(R.id.homeTripStatus).text = when {
             trip.startDate?.let { it > today } == true -> "Próxima viagem"
@@ -152,7 +154,10 @@ class HomeActivity : AppCompatActivity() {
         cityView.text = "Carregando destino…"
         trip.cityId?.let { cityId ->
             cities.getById(cityId, { city ->
-                if (isCurrent(version, userId)) cityView.text = city.name ?: "Destino indisponível"
+                if (isCurrent(version, userId)) {
+                    cityView.text = city.name ?: "Destino indisponível"
+                    CatalogImages.show(findViewById(R.id.homeTripHero), city.imageUrl)
+                }
             }, {
                 if (isCurrent(version, userId)) cityView.text = "Destino indisponível"
             })
@@ -163,7 +168,6 @@ class HomeActivity : AppCompatActivity() {
                 .putExtra(TripItineraryActivity.TRIP_ID, tripId)
                 .putExtra(PAGE_TAB_EXTRA, R.id.nav_home))
         }
-        findViewById<View>(R.id.homeRetryStop).setOnClickListener { loadStop(tripId, trip.startDate, version, userId) }
         loadStop(tripId, trip.startDate, version, userId)
         val note = findViewById<TextView>(R.id.homeTripNote)
         val noteCard = findViewById<View>(R.id.homeTripNoteCard)
@@ -198,17 +202,15 @@ class HomeActivity : AppCompatActivity() {
         val name = findViewById<TextView>(R.id.homeStopName)
         val detail = findViewById<TextView>(R.id.homeStopDetail)
         val memo = findViewById<TextView>(R.id.homeStopMemo)
-        val retry = findViewById<View>(R.id.homeRetryStop)
         title.text = "Roteiro"
         name.text = "Carregando roteiro…"
         detail.text = ""
         memo.isVisible = false
-        retry.isVisible = false
 
         val showError: (String) -> Unit = {
             if (isCurrent(version, userId)) {
                 name.text = "Não foi possível carregar a parada"
-                retry.isVisible = true
+                detail.text = "Puxe a tela para baixo para atualizar."
             }
         }
         trips.stops(tripId, { stops ->
@@ -223,7 +225,9 @@ class HomeActivity : AppCompatActivity() {
                     else -> {
                         detail.text = "Dia ${stop.day ?: 1} · ${stop.displayTime ?: "Horário a definir"}"
                         places.getPlace(placeId.toString(), { place ->
-                            if (isCurrent(version, userId)) name.text = place.name
+                            if (isCurrent(version, userId)) {
+                                name.text = place.name
+                            }
                         }, showError)
                         trips.memos(tripId, placeId, { memos ->
                             if (isCurrent(version, userId)) {
@@ -259,7 +263,9 @@ class HomeActivity : AppCompatActivity() {
                 status.text = "Você ainda não salvou lugares."
                 items.forEach { item ->
                     val name = item.place?.name ?: "Lugar salvo · detalhes indisponíveis"
-                    addPlaceRow(rows, name, item.localId)
+                    val category = item.place?.categories?.firstOrNull { it.isNotBlank() }
+                        ?.uppercase() ?: "LOCAL SALVO"
+                    addPlaceRow(rows, name, category, item.localId)
                 }
             }
         }, {
@@ -292,7 +298,7 @@ class HomeActivity : AppCompatActivity() {
                                 results.forEach { (place, meters) ->
                                     val distance = if (meters < 1_000) "menos de 1 km"
                                     else "${(meters / 1_000).roundToInt()} km"
-                                    addPlaceRow(rows, "${place.name} · $distance", place.id)
+                                    addPlaceRow(rows, place.name, distance.uppercase(), place.id)
                                 }
                             }
                         }
@@ -309,15 +315,16 @@ class HomeActivity : AppCompatActivity() {
         findViewById<View>(R.id.homeLocate).isEnabled = true
     }
 
-    private fun addPlaceRow(rows: LinearLayout, name: String, placeId: String) {
-        val button = layoutInflater.inflate(R.layout.item_home_place, rows, false) as TextView
-        button.text = name
-        button.setOnClickListener {
+    private fun addPlaceRow(rows: LinearLayout, name: String, label: String, placeId: String) {
+        val card = layoutInflater.inflate(R.layout.item_home_place, rows, false)
+        card.findViewById<TextView>(R.id.homePlaceName).text = name
+        card.findViewById<TextView>(R.id.homePlaceLabel).text = label
+        card.setOnClickListener {
             startActivity(Intent(this, PlaceDetailsActivity::class.java)
                 .putExtra("place_id", placeId)
                 .putExtra(PAGE_TAB_EXTRA, R.id.nav_home))
         }
-        rows.addView(button)
+        rows.addView(card)
     }
 
     private fun bindVi(trip: Trip?) {

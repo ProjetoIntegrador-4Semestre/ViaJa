@@ -71,8 +71,8 @@
             android:layout_weight="1"
             android:layout_marginStart="8dp"
             android:text="Criar"
-            android:textColor="@color/white"
-            android:backgroundTint="@color/viaja_green" />
+            android:textColor="@color/redesign_forest"
+            android:backgroundTint="@color/redesign_coral" />
     </LinearLayout>
 
 </LinearLayout>

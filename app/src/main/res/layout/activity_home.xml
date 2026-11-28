@@ -72,7 +72,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
                     android:text="Explorar destinos"
-                    android:textColor="@color/white"
+                    android:textColor="@color/redesign_forest"
                     android:visibility="gone"
                     app:backgroundTint="@color/redesign_coral" />
 
@@ -85,14 +85,6 @@
                     android:text="Entrar"
                     android:visibility="gone" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/homeRetry"
-                    style="@style/Widget.Viaja.Button.Outline"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="Tentar novamente"
-                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -108,21 +100,24 @@
                 android:layout_height="360dp"
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="12dp"
+                app:cardBackgroundColor="@color/redesign_sky"
                 app:cardCornerRadius="30dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
 
                 <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent">
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_home_trip_placeholder">
 
                     <ImageView
+                        android:id="@+id/homeTripHero"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:contentDescription=""
                         android:importantForAccessibility="no"
                         android:scaleType="centerCrop"
-                        android:src="@drawable/img_hero_beach" />
+                        android:visibility="gone" />
 
                     <View
                         android:layout_width="match_parent"
@@ -179,11 +174,8 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="18dp"
                             android:text="Ver roteiro"
-                            android:textColor="@color/white"
-                            app:backgroundTint="@color/redesign_coral"
-                            app:icon="@drawable/ic_arrow_right"
-                            app:iconGravity="textEnd"
-                            app:iconTint="@color/white" />
+                            android:textColor="@color/redesign_forest"
+                            app:backgroundTint="@color/redesign_coral" />
                     </LinearLayout>
                 </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -237,7 +229,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:textColor="#CDE8E0"
+                            android:textColor="#CDEEF3"
                             android:textSize="13sp" />
 
                         <TextView
@@ -246,20 +238,10 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
                             android:maxLines="3"
-                            android:textColor="#CDE8E0"
+                            android:textColor="#CDEEF3"
                             android:textSize="13sp"
                             android:visibility="gone" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/homeRetryStop"
-                            style="@style/Widget.Viaja.Button.Outline"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:text="Tentar novamente"
-                            android:textColor="@color/white"
-                            android:visibility="gone"
-                            app:strokeColor="#80FFFFFF" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -335,7 +317,7 @@
             app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
             app:strokeColor="@color/redesign_line"
-            app:strokeWidth="1dp">
+            app:strokeWidth="2dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -425,11 +407,12 @@
                     android:layout_marginTop="12dp"
                     android:text="Usar minha localização"
                     android:textAllCaps="false"
+                    android:textColor="@color/white"
                     app:backgroundTint="@color/redesign_forest" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/homeNearbyExplore"
-                    style="@style/Widget.Viaja.Button.Outline"
+                    style="@style/Widget.Viaja.Button.Surface"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"

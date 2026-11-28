@@ -71,7 +71,7 @@
             app:cardCornerRadius="26dp"
             app:cardElevation="0dp"
             app:strokeColor="@color/redesign_line"
-            app:strokeWidth="1dp">
+            app:strokeWidth="2dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -170,7 +170,7 @@
                         android:layout_marginStart="8dp"
                         android:text="Avaliar"
                         android:textColor="@color/white"
-                        app:chipBackgroundColor="@color/redesign_ocean" />
+                        app:chipBackgroundColor="@color/redesign_forest" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -353,7 +353,7 @@
             app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
             app:strokeColor="@color/redesign_line"
-            app:strokeWidth="1dp">
+            app:strokeWidth="2dp">
 
             <LinearLayout
                 android:layout_width="match_parent"

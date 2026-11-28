@@ -36,6 +36,7 @@ class ExploreActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setPageContent(R.layout.activity_explore, getString(R.string.explore_title), PageTab.EXPLORE, topLevel = true)
+        setPageRefresh { state.retry() }
 
         state = ViewModelProvider(this)[DiscoveryState::class.java]
         query = findViewById(R.id.exploreQuery)
@@ -73,6 +74,7 @@ class ExploreActivity : AppCompatActivity() {
     }
 
     private fun render(ui: DiscoveryUiState) {
+        if (!ui.busy) finishPageRefresh()
         adapter.submitList(ui.places.takeIf { it.isNotEmpty() })
         findViewById<LinearProgressIndicator>(R.id.exploreProgress).isVisible = ui.busy
         findViewById<Chip>(R.id.exploreSearch).isEnabled = ui.initialized && !ui.busy
@@ -95,9 +97,9 @@ class ExploreActivity : AppCompatActivity() {
         } else summary
 
         findViewById<MaterialButton>(R.id.exploreResultsAction).apply {
-            isVisible = !ui.busy && (ui.hasMore || ui.error != null)
-            setText(if (ui.error != null) R.string.catalog_retry else R.string.explore_more)
-            setOnClickListener { if (ui.error != null) state.retry() else state.loadMore() }
+            isVisible = !ui.busy && ui.hasMore && ui.error == null
+            setText(R.string.explore_more)
+            setOnClickListener { state.loadMore() }
         }
     }
 

@@ -42,6 +42,10 @@ internal object CatalogImages{
                 bitmap->view.post{
                     if(view.tag==url)view.setImageBitmap(bitmap)
                 }
+            }.onFailure{
+                view.post{
+                    if(view.tag==url)view.visibility=android.view.View.GONE
+                }
             }
         }
     }

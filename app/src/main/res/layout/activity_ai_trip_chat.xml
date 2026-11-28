@@ -52,13 +52,14 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/viMenu"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
             android:contentDescription="Opções da conversa"
             android:minWidth="48dp"
             android:text="Opções"
-            android:textColor="@color/redesign_coral" />
+            android:textColor="@color/white"
+            app:strokeColor="#66FFFFFF" />
     </LinearLayout>
 
     <com.google.android.material.card.MaterialCardView
@@ -116,11 +117,14 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/tvAiEditContext"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
                 android:text="Ajustar"
-                android:textColor="@color/redesign_forest" />
+                android:textColor="@color/redesign_forest"
+                app:icon="@drawable/ic_edit_note"
+                app:iconTint="@color/redesign_forest"
+                app:strokeColor="@color/redesign_ocean" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
@@ -156,7 +160,9 @@
                 android:textColor="@color/redesign_ocean"
                 app:backgroundTint="@color/white"
                 app:cornerRadius="24dp"
-                app:strokeColor="@color/redesign_line" />
+                app:icon="@drawable/ic_edit_note"
+                app:iconTint="@color/redesign_ocean"
+                app:strokeColor="@color/redesign_ocean" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/viSuggestBudget"
@@ -168,7 +174,9 @@
                 android:textColor="@color/redesign_ocean"
                 app:backgroundTint="@color/white"
                 app:cornerRadius="24dp"
-                app:strokeColor="@color/redesign_line" />
+                app:icon="@drawable/ic_wallet"
+                app:iconTint="@color/redesign_ocean"
+                app:strokeColor="@color/redesign_ocean" />
         </LinearLayout>
     </HorizontalScrollView>
 
@@ -193,7 +201,7 @@
         app:cardCornerRadius="26dp"
         app:cardElevation="0dp"
         app:strokeColor="@color/redesign_line"
-        app:strokeWidth="1dp">
+        app:strokeWidth="2dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -221,19 +229,19 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAiSend"
-                android:layout_width="48dp"
+                android:layout_width="wrap_content"
                 android:layout_height="48dp"
                 android:backgroundTint="@color/redesign_coral"
                 android:contentDescription="Enviar mensagem"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:minWidth="0dp"
-                android:padding="0dp"
+                android:minWidth="76dp"
+                android:paddingHorizontal="16dp"
+                android:text="Enviar"
+                android:textColor="@color/redesign_forest"
+                android:textStyle="bold"
                 app:cornerRadius="24dp"
-                app:icon="@drawable/ic_arrow_right"
-                app:iconGravity="textStart"
-                app:iconPadding="0dp"
-                app:iconTint="@color/redesign_forest" />
+                app:fontFamily="@font/plus_jakarta_sans_bold" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 

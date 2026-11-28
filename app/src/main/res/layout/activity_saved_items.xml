@@ -57,7 +57,7 @@
                 android:layout_marginTop="16dp"
                 android:textColor="@color/white"
                 android:visibility="gone"
-                app:chipBackgroundColor="@color/redesign_ocean"
+                app:chipBackgroundColor="@color/redesign_forest"
                 app:chipIcon="@drawable/ic_filter"
                 app:chipIconTint="@color/white" />
         </LinearLayout>
@@ -94,7 +94,8 @@
         android:layout_marginBottom="12dp"
         android:minHeight="52dp"
         android:visibility="gone"
-        app:backgroundTint="@color/redesign_ocean" />
+        android:textColor="@color/white"
+        app:backgroundTint="@color/redesign_forest" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_saved"

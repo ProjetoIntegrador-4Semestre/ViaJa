@@ -41,10 +41,19 @@ class PlaceAdapter(
         val place = getItem(position)
         val context = holder.itemView.context
         CatalogImages.show(holder.image, place.photoUrl)
+        holder.itemView.findViewById<TextView>(R.id.tvPhotoAttribution).apply {
+            text = place.photoAttribution?.let { "Foto: $it" }
+            isVisible = !place.photoAttribution.isNullOrBlank() && !place.photoUrl.isNullOrBlank()
+        }
         holder.name.text = place.name
         holder.address.text = place.address
         holder.address.isVisible = !place.address.isNullOrBlank()
-        val category = place.categories?.firstOrNull { it.isNotBlank() }
+        val region = listOfNotNull(place.city, place.state, place.country).filter { it.isNotBlank() }.distinct().joinToString(" · ")
+        holder.itemView.findViewById<TextView>(R.id.tvPlaceRegion).apply {
+            text = region
+            isVisible = region.isNotBlank()
+        }
+        val category = placeTypeLabel(place.categories)
         holder.category.text = category
         holder.category.isVisible = category != null
         holder.rating.text = place.rating?.let { "★ " + it.toString().replace('.', ',') }
@@ -53,6 +62,16 @@ class PlaceAdapter(
             context.getString(R.string.catalog_price, currency.format(it / 100.0))
         }
         holder.price.isVisible = place.price != null
+        holder.itemView.findViewById<TextView>(R.id.tvPlaceDetails).apply {
+            val details = buildList {
+                place.ratingCount?.takeIf { it > 0 }?.let { add("$it avaliações") }
+                place.openNow?.let { add(if (it) "Aberto agora" else "Fechado agora") }
+                place.priceHint?.takeIf { it.isNotBlank() }?.let(::add)
+            }
+            text = details.joinToString(" · ")
+            isVisible = details.isNotEmpty()
+            setTextColor(context.getColor(if (place.openNow == true) R.color.redesign_ocean else R.color.redesign_muted))
+        }
         holder.itemView.setOnClickListener { onClick(place) }
     }
 

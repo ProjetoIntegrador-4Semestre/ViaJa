@@ -12,7 +12,7 @@
     app:cardCornerRadius="24dp"
     app:cardElevation="0dp"
     app:strokeColor="@color/redesign_line"
-    app:strokeWidth="1dp">
+    app:strokeWidth="2dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -46,6 +46,9 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
+            android:background="@drawable/bg_redesign_status"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="5dp"
             android:maxLines="1"
             android:textColor="@color/redesign_ocean"
             android:textSize="11sp"
@@ -79,5 +82,29 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/savedIconCard" />
+
+        <TextView
+            android:id="@+id/tvSavedRegion"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/redesign_ocean"
+            android:textSize="12sp"
+            app:fontFamily="@font/plus_jakarta_sans_bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvSavedLocation" />
+
+        <TextView
+            android:id="@+id/tvSavedDetails"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/redesign_muted"
+            android:textSize="12sp"
+            app:fontFamily="@font/plus_jakarta_sans_bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvSavedRegion" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

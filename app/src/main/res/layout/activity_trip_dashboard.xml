@@ -23,14 +23,6 @@
             android:textColor="@color/vi_warning"
             android:textSize="14sp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/tripDashboardRetry"
-            style="@style/Widget.Viaja.Journey.Secondary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="8dp"
-            android:text="Tentar carregar novamente" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
@@ -185,16 +177,6 @@
                     android:textColor="#074234"
                     android:textSize="13sp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tripDashboardStopRetry"
-                    style="@style/Widget.Viaja.Journey.Secondary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Atualizar roteiro"
-                    android:textColor="@color/redesign_forest"
-                    app:backgroundTint="@color/white"
-                    app:strokeWidth="0dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnOpenTripItinerary"
@@ -203,6 +185,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:text="Abrir roteiro"
+                    android:textColor="@color/white"
                     app:backgroundTint="@color/redesign_forest" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -269,7 +252,7 @@
                 app:cardCornerRadius="24dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/redesign_line"
-                app:strokeWidth="1dp">
+                app:strokeWidth="2dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -315,7 +298,7 @@
             app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
             app:strokeColor="@color/redesign_line"
-            app:strokeWidth="1dp">
+            app:strokeWidth="2dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -361,13 +344,15 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/tripDashboardDelete"
-                    style="@style/Widget.Viaja.Journey.Secondary"
+                    style="@style/Widget.Viaja.Journey.Primary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="8dp"
                     android:text="Excluir viagem"
-                    android:textColor="@color/vi_warning"
-                    app:strokeColor="@color/redesign_line" />
+                    android:textColor="@color/white"
+                    app:backgroundTint="@color/destructive"
+                    app:icon="@drawable/ic_delete"
+                    app:iconTint="@color/white" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>

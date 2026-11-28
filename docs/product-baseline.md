@@ -91,7 +91,7 @@ Publicação futura na Play exige revisar as regras de benefícios digitais e os
 
 ## Direção visual e contrato das telas
 
-Uma família tipográfica, componentes Material com cores explícitas, rótulos em português e uma única marcação de seleção. Paleta atual: floresta `#176B54`, marfim `#F6F7F3`, superfície `#FFFFFF`, texto `#183C34`, secundário `#576B63` e sálvia `#E7EFE8`. Acessibilidade integral ainda exige verificação no dispositivo.
+Uma família tipográfica, componentes Material com cores explícitas, rótulos em português e uma única marcação de seleção. A paleta Ocean Dynamics usa oceano profundo `#073B4C`, teal `#008F83`, verde de ação `#00C878`, azul-claro `#56CFE1` e superfície `#F0FCFF`. Botões verde de ação e superfícies azul-claro usam texto oceano profundo; superfícies oceano profundo usam texto branco. O teal fica reservado a destaques, ícones e elementos com tipografia grande, evitando combinações de baixo contraste em texto comum. Acessibilidade integral ainda exige verificação no dispositivo.
 
 Espaçamento 8/16/24dp, margem de tela 16dp, alvo de toque mínimo 48dp, título de tela aproximadamente 24sp, seção 18sp, corpo 16sp e secundário 14sp. Altura acompanha conteúdo; suportar fonte ampliada, teclado e tela menor. A implementação atual usa tema claro consistente; variante escura completa é futura. Sem coordenadas absolutas copiadas de capturas. A família final e os tokens escuros serão validados na implementação, aproveitando as fontes já existentes.
 

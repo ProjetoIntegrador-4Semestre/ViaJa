@@ -37,14 +37,14 @@ class AiChatState(app:Application):AndroidViewModel(app){
         }.maxByOrNull{
             it.updatedAt
         }?.id;
-        if(activeId==null)create(tripId,tripName,mode);
+        if(activeId==null)create(tripId,tripName,mode,auth.getUser()?.preferenceLevel ?: if(mode=="work")100 else 0);
         initialized=true;
         refreshQuota()
         if(session.messages.any { it.requestId!=null })activate(session.id)
     }
-    fun create(tripId:Long?,tripName:String,mode:String){
+    fun create(tripId:Long?,tripName:String,mode:String,preferenceLevel:Int=50){
         if(busy)return;
-        val item=ChatSession(tripId=tripId,tripName=tripName,mode=mode);
+        val item=ChatSession(tripId=tripId,tripName=tripName,mode=mode,preferenceLevel=preferenceLevel);
         item.messages.add(ChatMessage("Sou a Vi. Vamos planejar sua viagem? As propostas só alteram o roteiro depois da sua aprovação.",false,"", "local"));
         sessions.add(item);
         activeId=item.id;
@@ -76,8 +76,8 @@ class AiChatState(app:Application):AndroidViewModel(app){
             return
         };
         val request=current.pending?.takeIf{
-            it.text==text&&it.kind==kind&&it.mode==current.mode&&it.pace==current.pace&&(kind=="chat"||it.days==days)
-        }?:AiMessageWrite(UUID.randomUUID().toString(),text,kind,days,current.mode,current.pace);
+            it.text==text&&it.kind==kind&&it.mode==current.mode&&it.pace==current.pace&&it.preferenceLevel==current.preferenceLevel&&(kind=="chat"||it.days==days)
+        }?:AiMessageWrite(UUID.randomUUID().toString(),text,kind,days,current.mode,current.pace,current.preferenceLevel);
         current.pending=request;
         persist();
         busy=true;
@@ -228,7 +228,7 @@ class AiChatState(app:Application):AndroidViewModel(app){
                     sessions.removeAll{
                         it.id==id
                     };
-                    create(old.tripId,old.tripName,old.mode)
+                    create(old.tripId,old.tripName,old.mode,old.preferenceLevel)
                 }else{
                     error="Não foi possível excluir a conversa no servidor.";
                     notifyChanged()

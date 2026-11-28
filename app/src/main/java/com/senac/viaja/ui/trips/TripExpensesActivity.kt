@@ -2,6 +2,7 @@ package com.senac.viaja.ui.trips
 
 import android.app.DatePickerDialog
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
@@ -24,6 +25,8 @@ import com.senac.viaja.data.model.PrivateReceipt
 import com.senac.viaja.data.model.ReceiptRules
 import com.senac.viaja.data.repository.AuthRepository
 import com.senac.viaja.ui.main.setPageContent
+import com.senac.viaja.ui.main.setPageRefresh
+import com.senac.viaja.ui.main.finishPageRefresh
 import java.util.Calendar
 import java.util.Locale
 
@@ -41,6 +44,7 @@ class TripExpensesActivity : AppCompatActivity() {
         val owner = AuthRepository(this).getUser()?.id ?: run { finish(); return }
         val tripId = intent.getLongExtra(TRIP_ID, -1L).takeIf { it > 0 } ?: run { finish(); return }
         setPageContent(R.layout.activity_trip_expenses, "Gastos e orçamento", null) { closePage() }
+        setPageRefresh { if (isOwner()) model.refresh() else finish() }
         model = ViewModelProvider(this)[TripExpensesViewModel::class.java]
         if (model.ownerId == 0L) {
             model.tripId = tripId
@@ -57,7 +61,6 @@ class TripExpensesActivity : AppCompatActivity() {
         findViewById<View>(R.id.expensesAdd).setOnClickListener { if (isOwner()) model.open() else finish() }
         findViewById<View>(R.id.expensesSave).setOnClickListener { if (isOwner()) model.save() else finish() }
         findViewById<View>(R.id.expensesCancel).setOnClickListener { discard { model.cancel() } }
-        findViewById<View>(R.id.expensesRefresh).setOnClickListener { if (isOwner()) model.refresh() else finish() }
         findViewById<View>(R.id.expensesFilter).setOnClickListener {
             val keys = listOf<String?>(null) + ExpenseRules.categories.keys
             val labels = listOf("Todas as categorias") + ExpenseRules.categories.values
@@ -143,7 +146,7 @@ class TripExpensesActivity : AppCompatActivity() {
             findViewById<View>(it).isEnabled = editable
         }
         findViewById<View>(R.id.expensesCancel).isEnabled = !model.busy
-        findViewById<View>(R.id.expensesRefresh).isEnabled = !model.busy && !model.loading
+        if (!model.loading) finishPageRefresh()
         findViewById<View>(R.id.expensesAdd).isEnabled = editable && !model.editorVisible && !model.loading
         findViewById<TextView>(R.id.expensesFilter).text = ExpenseRules.categories[model.filterCategory] ?: "Todas as categorias"
         findViewById<View>(R.id.expensesFilter).isEnabled = report != null && !model.busy
@@ -181,7 +184,7 @@ class TripExpensesActivity : AppCompatActivity() {
                     }.setNegativeButton("Fechar", null).show()
             })
             row.addView(action("Editar despesa") { model.open(expense) })
-            row.addView(action("Excluir despesa") {
+            row.addView(action("Excluir despesa", destructive = true) {
                 MaterialAlertDialogBuilder(this).setTitle("Excluir ${expense.description}?")
                     .setMessage("O total de gastos será recalculado. Esta ação não pode ser desfeita.")
                     .setNegativeButton("Manter", null).setPositiveButton("Excluir") { _, _ -> if (isOwner()) model.delete(expense) else finish() }.show()
@@ -259,11 +262,22 @@ class TripExpensesActivity : AppCompatActivity() {
         setTextColor(getColor(R.color.vi_ink))
         setPadding(0, dp(6), 0, dp(6))
     }
-    private fun action(text: String, action: () -> Unit) = MaterialButton(this, null, android.R.attr.borderlessButtonStyle).apply {
+    private fun action(text: String, destructive: Boolean = false, action: () -> Unit) = MaterialButton(this).apply {
         this.text = text
         minHeight = dp(48)
+        insetTop = 0
+        insetBottom = 0
+        cornerRadius = dp(16)
+        strokeWidth = dp(2)
         isEnabled = !model.busy && !model.editorVisible && model.supported
-        setTextColor(getColor(R.color.vi_primary))
+        backgroundTintList = ColorStateList.valueOf(getColor(if (destructive) R.color.destructive else R.color.white))
+        strokeColor = ColorStateList.valueOf(getColor(if (destructive) R.color.destructive else R.color.redesign_line))
+        setTextColor(getColor(if (destructive) R.color.white else R.color.vi_primary))
+        if (destructive) {
+            setIconResource(R.drawable.ic_delete)
+            iconTint = ColorStateList.valueOf(getColor(R.color.white))
+        }
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }
         setOnClickListener { if (isOwner()) action() else finish() }
     }
     private fun discard(action: () -> Unit) {

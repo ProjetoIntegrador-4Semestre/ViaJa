@@ -20,6 +20,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.senac.viaja.R
 import com.senac.viaja.data.repository.AuthRepository
 import com.senac.viaja.ui.main.setPageContent
+import com.senac.viaja.ui.main.setPageRefresh
+import com.senac.viaja.ui.main.finishPageRefresh
 import java.util.Calendar
 import java.util.Locale
 
@@ -34,6 +36,7 @@ class TripEditorActivity : AppCompatActivity() {
         val user = AuthRepository(this).getUser() ?: run { finish(); return }
         val id = intent.getLongExtra(TRIP_ID, -1).takeIf { it > 0 }
         setPageContent(R.layout.activity_trip_editor, if (id == null) "Nova viagem" else "Editar viagem", null) { closeEditor() }
+        setPageRefresh { model.load() }
         model = ViewModelProvider(this)[TripEditorViewModel::class.java]
         restored = savedInstanceState?.takeIf { !model.ready && it.getBoolean("form_ready") }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -41,7 +44,6 @@ class TripEditorActivity : AppCompatActivity() {
         })
         model.changed.observe(this) { render() }
         model.initialize(id, user.id, user.defaultMode)
-        findViewById<View>(R.id.tripEditorRetry).setOnClickListener { model.load() }
         findViewById<View>(R.id.tripEditorSave).setOnClickListener {
             if (AuthRepository(this).getUser()?.id != model.ownerId) { finish(); return@setOnClickListener }
             model.save()
@@ -75,7 +77,7 @@ class TripEditorActivity : AppCompatActivity() {
         val status = findViewById<TextView>(R.id.tripEditorError)
         status.text = model.error ?: if (model.busy) "${if (model.ready) "Salvando" else "Carregando"}…" else ""
         status.isVisible = status.text.isNotBlank()
-        findViewById<View>(R.id.tripEditorRetry).isVisible = !model.ready && !model.busy
+        if (!model.busy) finishPageRefresh()
         findViewById<View>(R.id.tripEditorFields).isVisible = model.ready
         if (model.ready && !bound) bindForm()
         listOf(R.id.tripEditorName, R.id.tripEditorStart, R.id.tripEditorEnd, R.id.tripEditorBudget, R.id.tripEditorMode).forEach {

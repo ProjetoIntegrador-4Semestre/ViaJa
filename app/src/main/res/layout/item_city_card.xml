@@ -17,7 +17,7 @@
         <TextView android:id="@+id/tvCityName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#07563A"
+            android:textColor="@color/redesign_forest"
             android:textSize="17sp"
             app:fontFamily="@font/plus_jakarta_sans_bold" />
 

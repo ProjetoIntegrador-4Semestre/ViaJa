@@ -146,9 +146,10 @@
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
                         android:text="Entrar"
-                        android:textColor="@color/white"
+                        android:textColor="@color/redesign_forest"
                         android:textSize="16sp"
-                        app:backgroundTint="@color/viaja_green"
+                        app:fontFamily="@font/plus_jakarta_sans_bold"
+                        app:backgroundTint="@color/redesign_coral"
                         app:cornerRadius="28dp" />
 
                     <LinearLayout
@@ -189,9 +190,12 @@
                         android:text="Google"
                         android:textColor="@color/viaja_text"
                         app:cornerRadius="26dp"
+                        app:fontFamily="@font/plus_jakarta_sans_bold"
                         app:icon="@drawable/ic_google_g"
                         app:iconSize="22dp"
-                        app:iconTint="@null" />
+                        app:iconTint="@null"
+                        app:strokeColor="@color/redesign_line"
+                        app:strokeWidth="2dp" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

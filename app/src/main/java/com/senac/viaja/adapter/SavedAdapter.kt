@@ -31,9 +31,22 @@ class SavedAdapter(
         holder.name.text = place?.name ?: context.getString(R.string.saved_place)
         holder.address.text = if (place == null) context.getString(R.string.saved_place_unavailable) else place.address
         holder.address.isVisible = !holder.address.text.isNullOrBlank()
-        val category = place?.categories?.firstOrNull { it.isNotBlank() }
+        val region = listOfNotNull(place?.city, place?.state, place?.country).filter { it.isNotBlank() }.distinct().joinToString(" · ")
+        holder.itemView.findViewById<TextView>(R.id.tvSavedRegion).apply {
+            text = region
+            isVisible = region.isNotBlank()
+        }
+        val category = placeTypeLabel(place?.categories)
         holder.category.text = category
         holder.category.isVisible = category != null
+        holder.itemView.findViewById<TextView>(R.id.tvSavedDetails).apply {
+            val details = buildList {
+                place?.rating?.let { add("★ ${it.toString().replace('.', ',')}") }
+                place?.openNow?.let { add(if (it) "Aberto agora" else "Fechado agora") }
+            }
+            text = details.joinToString(" · ")
+            isVisible = details.isNotEmpty()
+        }
         holder.itemView.setOnClickListener { onClick(item) }
     }
 

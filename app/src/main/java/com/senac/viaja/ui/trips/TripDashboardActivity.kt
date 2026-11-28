@@ -15,6 +15,8 @@ import com.senac.viaja.ui.auth.LoginActivity
 import com.senac.viaja.ui.main.PAGE_TAB_EXTRA
 import com.senac.viaja.ui.main.PageTab
 import com.senac.viaja.ui.main.setPageContent
+import com.senac.viaja.ui.main.setPageRefresh
+import com.senac.viaja.ui.main.finishPageRefresh
 import com.senac.viaja.ui.places.AiTripChatActivity
 import java.text.NumberFormat
 import java.util.Locale
@@ -31,6 +33,7 @@ class TripDashboardActivity : AppCompatActivity() {
         }
         val tripId = intent.getStringExtra("trip_id")?.toLongOrNull()?.takeIf { it > 0 } ?: run { finish(); return }
         title = setPageContent(R.layout.activity_trip_dashboard, "Sua viagem", PageTab.TRIPS) { if (!::model.isInitialized || !model.mutating) finish() }
+        setPageRefresh { model.refresh() }
         model = ViewModelProvider(this)[TripDashboardViewModel::class.java]
         model.tripId = tripId
         model.ownerId = userId
@@ -38,8 +41,6 @@ class TripDashboardActivity : AppCompatActivity() {
             override fun handleOnBackPressed() { if (!model.mutating) finish() }
         })
         model.changed.observe(this) { render() }
-        findViewById<View>(R.id.tripDashboardRetry).setOnClickListener { model.refresh() }
-        findViewById<View>(R.id.tripDashboardStopRetry).setOnClickListener { model.refresh() }
         findViewById<View>(R.id.tripDashboardEdit).setOnClickListener {
             startActivity(Intent(this, TripEditorActivity::class.java).putExtra(TripEditorActivity.TRIP_ID, tripId))
         }
@@ -78,6 +79,7 @@ class TripDashboardActivity : AppCompatActivity() {
 
     private fun render() {
         if (isFinishing || isDestroyed) return
+        if (!model.loading) finishPageRefresh()
         if (model.deleted) { setResult(RESULT_OK); finish(); return }
         val menu = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_nav).menu
         for (index in 0 until menu.size()) menu.getItem(index).isEnabled = !model.mutating
@@ -108,12 +110,10 @@ class TripDashboardActivity : AppCompatActivity() {
             }
             isVisible = text.isNotBlank()
         }
-        findViewById<View>(R.id.tripDashboardRetry).isVisible = model.error != null && !model.loading && !model.mutating
         findViewById<TextView>(R.id.tvNextStop).text = model.stopTitle
         findViewById<TextView>(R.id.tvNextStopName).apply { text = model.stopName; isVisible = text.isNotBlank() }
         findViewById<TextView>(R.id.tvNextStopTime).apply { text = model.stopTime; isVisible = text.isNotBlank() }
         findViewById<TextView>(R.id.tripDashboardProgress).text = model.progress
-        findViewById<View>(R.id.tripDashboardStopRetry).isVisible = model.stopError != null
         findViewById<TextView>(R.id.tripDashboardPending).text = trip?.let {
             val pending = mutableListOf<String>()
             if (it.startDate == null || it.endDate == null) pending.add("Defina as datas quando estiver pronto.")

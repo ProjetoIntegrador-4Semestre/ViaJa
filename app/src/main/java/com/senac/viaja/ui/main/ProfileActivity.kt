@@ -1,17 +1,18 @@
 package com.senac.viaja.ui.main
 
 import android.content.Intent
-import android.content.res.ColorStateList
-import android.graphics.Color
 import android.os.Bundle
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.slider.Slider
 import com.senac.viaja.R
 import com.senac.viaja.data.model.AccountProfile
+import com.senac.viaja.data.model.ProfileWrite
 import com.senac.viaja.data.model.StripeSubscription
 import com.senac.viaja.data.model.ViajaUser
 import com.senac.viaja.data.remote.ApiClient
@@ -23,6 +24,7 @@ import com.senac.viaja.ui.legal.TermsPrivacyActivity
 import com.senac.viaja.ui.profile.EditProfileActivity
 import com.senac.viaja.ui.profile.PremiumActivity
 import com.senac.viaja.ui.profile.SubscriptionState
+import com.senac.viaja.ui.profile.TravelPreference
 import com.senac.viaja.ui.profile.displayState
 import com.senac.viaja.ui.profile.formatPaidUntil
 import com.senac.viaja.ui.trips.OfflineTripsActivity
@@ -33,6 +35,8 @@ class ProfileActivity : AppCompatActivity() {
     private val billing = BillingRepository()
     private var accountRequest: Call<AccountProfile>? = null
     private var subscriptionRequest: Call<StripeSubscription>? = null
+    private var accountProfile: AccountProfile? = null
+    private var bindingPreference = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,8 +46,14 @@ class ProfileActivity : AppCompatActivity() {
         }
 
         findViewById<MaterialButton>(R.id.btnEditProfile).setOnClickListener { editProfile() }
-        findViewById<MaterialButton>(R.id.btnProfileTourism).setOnClickListener { editProfile(mode = "tourism") }
-        findViewById<MaterialButton>(R.id.btnProfileWork).setOnClickListener { editProfile(mode = "work") }
+        findViewById<Slider>(R.id.profilePreferenceSlider).apply {
+            isEnabled = false
+            addOnChangeListener { _, value, fromUser -> if (fromUser) showPreference(value.toInt()) }
+            addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
+                override fun onStartTrackingTouch(slider: Slider) = Unit
+                override fun onStopTrackingTouch(slider: Slider) { savePreference(slider.value.toInt()) }
+            })
+        }
         findViewById<MaterialButton>(R.id.btnEditInterests).setOnClickListener { editProfile(interests = true) }
         findViewById<MaterialButton>(R.id.btnManageSubscription).setOnClickListener {
             startActivity(Intent(this, PremiumActivity::class.java))
@@ -80,6 +90,8 @@ class ProfileActivity : AppCompatActivity() {
                 return@deliver
             }
             showIdentity(ViajaUser(profile.id, profile.email, profile.name, profile.defaultMode))
+            accountProfile = profile
+            bindPreference(profile.preferenceLevel ?: if (profile.defaultMode == "work") 100 else 0)
             val selectedIds = profile.interestIds.toSet()
             val names = profile.interests.filter { it.id in selectedIds }.map { it.name }
             showInterests(names, getString(R.string.profile_interests_empty))
@@ -178,15 +190,51 @@ class ProfileActivity : AppCompatActivity() {
             isVisible = tourism || work
             setText(if (work) R.string.profile_work else R.string.profile_tourism)
         }
-        showMode(R.id.btnProfileTourism, tourism)
-        showMode(R.id.btnProfileWork, work)
+        if (user == null) {
+            accountProfile = null
+            findViewById<Slider>(R.id.profilePreferenceSlider).isEnabled = false
+            bindPreference(50)
+        }
     }
 
-    private fun showMode(buttonId: Int, selected: Boolean) {
-        findViewById<MaterialButton>(buttonId).apply {
-            isSelected = selected
-            backgroundTintList = ColorStateList.valueOf(if (selected) Color.WHITE else Color.TRANSPARENT)
+    private fun bindPreference(value: Int) {
+        bindingPreference = true
+        val normalized = TravelPreference.normalize(value)
+        findViewById<Slider>(R.id.profilePreferenceSlider).apply {
+            this.value = normalized.toFloat()
+            isEnabled = accountProfile != null
         }
+        showPreference(normalized)
+        bindingPreference = false
+    }
+
+    private fun showPreference(value: Int) {
+        findViewById<TextView>(R.id.profilePreferenceName).text = TravelPreference.label(value)
+        findViewById<TextView>(R.id.profilePreferenceDetail).text = TravelPreference.description(value)
+    }
+
+    private fun savePreference(value: Int) {
+        if (bindingPreference) return
+        val profile = accountProfile ?: return
+        val normalized = TravelPreference.normalize(value)
+        findViewById<Slider>(R.id.profilePreferenceSlider).isEnabled = false
+        ApiClient.service.saveAccount(ProfileWrite(
+            profile.name,
+            profile.email,
+            TravelPreference.mode(normalized),
+            profile.interestIds.toSet(),
+            null,
+            normalized
+        )).deliver({ session ->
+            val updated = session.user
+            accountProfile = updated
+            auth.install(session.token, ViajaUser(updated.id, updated.email, updated.name, updated.defaultMode, updated.preferenceLevel))
+            bindPreference(updated.preferenceLevel ?: normalized)
+            findViewById<TextView>(R.id.tvProfileMode).text = TravelPreference.label(normalized)
+        }, { error ->
+            bindPreference(profile.preferenceLevel ?: if (profile.defaultMode == "work") 100 else 0)
+            Toast.makeText(this, error, Toast.LENGTH_LONG).show()
+        })
     }
 
     private fun showInterests(names: List<String> = emptyList(), message: String) {

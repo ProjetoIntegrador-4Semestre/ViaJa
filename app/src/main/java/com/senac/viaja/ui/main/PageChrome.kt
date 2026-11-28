@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.senac.viaja.R
 import com.senac.viaja.ui.places.AiTripChatActivity
@@ -29,6 +30,18 @@ internal enum class PageTab(val menuId: Int, val destination: Class<out AppCompa
 }
 
 internal const val PAGE_TAB_EXTRA = "page_tab"
+
+internal fun AppCompatActivity.setPageRefresh(action: () -> Unit) {
+    findViewById<SwipeRefreshLayout>(R.id.pageRefresh).apply {
+        isEnabled = true
+        setColorSchemeResources(R.color.redesign_ocean, R.color.redesign_coral, R.color.redesign_forest)
+        setOnRefreshListener(action)
+    }
+}
+
+internal fun AppCompatActivity.finishPageRefresh() {
+    findViewById<SwipeRefreshLayout>(R.id.pageRefresh)?.isRefreshing = false
+}
 
 internal fun AppCompatActivity.setPageContent(
     @LayoutRes layout: Int,
@@ -51,6 +64,7 @@ internal fun AppCompatActivity.setPageContent(
     val header = root.findViewById<View>(R.id.pageHeader)
     val body = root.findViewById<FrameLayout>(R.id.pageBody)
     val footer = root.findViewById<View>(R.id.pageFooter)
+    root.findViewById<SwipeRefreshLayout>(R.id.pageRefresh).isEnabled = false
     val titleView = root.findViewById<TextView>(R.id.pageTitle)
     if (tab == PageTab.HOME && topLevel) {
         titleView.setText(R.string.viaja_brand_name)

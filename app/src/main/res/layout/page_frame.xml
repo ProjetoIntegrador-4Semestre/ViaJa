@@ -9,12 +9,18 @@
         android:id="@+id/pageHeader"
         layout="@layout/page_header" />
 
-    <FrameLayout
-        android:id="@+id/pageBody"
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/pageRefresh"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="@color/viaja_cream" />
+        android:layout_weight="1">
+
+        <FrameLayout
+            android:id="@+id/pageBody"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/viaja_cream" />
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <FrameLayout
         android:id="@+id/pageFooter"

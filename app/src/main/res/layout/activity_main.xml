@@ -217,10 +217,8 @@
                         android:layout_height="40dp"
                         android:layout_marginStart="16dp"
                         android:layout_marginBottom="16dp"
-                        android:icon="@drawable/ic_arrow_right"
                         android:text="Explorar"
                         android:textSize="14sp"
-                        app:iconSize="16sp"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toStartOf="parent" />
 

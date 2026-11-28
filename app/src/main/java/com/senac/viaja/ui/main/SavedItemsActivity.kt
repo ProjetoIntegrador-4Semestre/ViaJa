@@ -27,6 +27,7 @@ class SavedItemsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setPageContent(R.layout.activity_saved_items, getString(R.string.saved_title), PageTab.SAVED, topLevel = true)
+        setPageRefresh { refresh() }
         category = savedInstanceState?.getString("category")
         categoryOwner = savedInstanceState?.getLong("category_owner")?.takeIf { it != 0L }
         viewModel = ViewModelProvider(this)[SavedViewModel::class.java]
@@ -60,6 +61,7 @@ class SavedItemsActivity : AppCompatActivity() {
     }
 
     private fun render(ui: SavedUiState) {
+        if (!ui.loading) finishPageRefresh()
         val visitor = ui.userId == null
         val categories = ui.items.flatMap { it.place?.categories.orEmpty() }
             .map(String::trim)
@@ -90,15 +92,11 @@ class SavedItemsActivity : AppCompatActivity() {
         }
 
         findViewById<MaterialButton>(R.id.savedAction).apply {
-            isVisible = !ui.loading && (visitor || ui.error != null || ui.items.isEmpty())
+            isVisible = !ui.loading && (visitor || (ui.error == null && ui.items.isEmpty()))
             when {
                 visitor -> {
                     setText(R.string.saved_sign_in)
                     setOnClickListener { startActivity(Intent(this@SavedItemsActivity, LoginActivity::class.java)) }
-                }
-                ui.error != null -> {
-                    setText(R.string.catalog_retry)
-                    setOnClickListener { refresh() }
                 }
                 else -> {
                     setText(R.string.saved_browse)

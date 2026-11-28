@@ -17,6 +17,8 @@ import com.senac.viaja.ui.auth.LoginActivity
 import com.senac.viaja.ui.main.PageTab
 import com.senac.viaja.ui.main.ProfileActivity
 import com.senac.viaja.ui.main.setPageContent
+import com.senac.viaja.ui.main.setPageRefresh
+import com.senac.viaja.ui.main.finishPageRefresh
 import retrofit2.Call
 import java.net.URI
 
@@ -38,7 +40,7 @@ class PremiumActivity : AppCompatActivity() {
             if (isTaskRoot) startActivity(Intent(this, ProfileActivity::class.java))
             finish()
         }
-        findViewById<MaterialButton>(R.id.subscriptionRefresh).setOnClickListener { refresh() }
+        setPageRefresh { refresh() }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -182,10 +184,7 @@ class PremiumActivity : AppCompatActivity() {
                 else -> setOnClickListener(null)
             }
         }
-        findViewById<MaterialButton>(R.id.subscriptionRefresh).apply {
-            isVisible = signedIn && (!busy || current != null)
-            isEnabled = !busy
-        }
+        if (!busy) finishPageRefresh()
         findViewById<TextView>(R.id.subscriptionFeedback).apply {
             val message = notice
             isVisible = message != null && signedIn

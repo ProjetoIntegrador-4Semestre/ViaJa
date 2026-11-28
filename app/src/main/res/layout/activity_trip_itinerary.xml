@@ -4,21 +4,24 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/vi_canvas"
+    android:background="@color/redesign_mint"
     android:fillViewport="true">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingHorizontal="16dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="28dp">
         <TextView
             android:id="@+id/itineraryTripName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text=""
-            android:textColor="@color/vi_ink"
-            android:textSize="18sp" />
+            android:textColor="@color/redesign_forest"
+            android:textSize="16sp"
+            app:fontFamily="@font/plus_jakarta_sans_bold" />
         <TextView
             android:id="@+id/itineraryAvailability"
             android:layout_width="match_parent"
@@ -40,18 +43,13 @@
             android:text=""
             android:textColor="@color/vi_warning"
             android:textSize="14sp" />
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/itineraryRetry"
-            style="@style/Widget.Viaja.Journey.Secondary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Recarregar roteiro" />
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:gravity="center_vertical">
+            android:background="@drawable/vi_surface"
+            android:gravity="center_vertical"
+            android:padding="6dp">
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/itineraryPrevious"
                 style="@style/Widget.Material3.Button.TextButton"
@@ -60,7 +58,10 @@
                 android:minWidth="0dp"
                 android:padding="0dp"
                 android:text="‹"
-                android:textColor="@color/vi_primary"
+                android:textSize="32sp"
+                app:fontFamily="@font/plus_jakarta_sans_bold"
+                android:backgroundTint="@color/redesign_sky"
+                android:textColor="@color/redesign_forest"
                 android:contentDescription="Dia anterior" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/itinerarySelectDay"
@@ -70,7 +71,9 @@
                 android:minWidth="0dp"
                 android:padding="0dp"
                 android:text="Dia 1"
-                android:textColor="@color/vi_primary"
+                android:textColor="@color/redesign_forest"
+                android:textSize="17sp"
+                app:fontFamily="@font/plus_jakarta_sans_bold"
                 android:layout_weight="1"
                 android:contentDescription="Escolher dia do roteiro" />
             <com.google.android.material.button.MaterialButton
@@ -81,27 +84,37 @@
                 android:minWidth="0dp"
                 android:padding="0dp"
                 android:text="›"
-                android:textColor="@color/vi_primary"
+                android:textSize="32sp"
+                app:fontFamily="@font/plus_jakarta_sans_bold"
+                android:backgroundTint="@color/redesign_sky"
+                android:textColor="@color/redesign_forest"
                 android:contentDescription="Próximo dia" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/itineraryDays"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:layout_marginTop="12dp"
+            android:background="@drawable/vi_surface"
+            android:orientation="vertical"
+            android:padding="12dp" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/itineraryAdd"
-            style="@style/Widget.Viaja.Journey.Secondary"
+            style="@style/Widget.Viaja.Button.Outline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Adicionar lugar neste dia" />
+            android:text="Adicionar lugar neste dia"
+            app:icon="@drawable/ic_add"
+            app:strokeColor="@color/redesign_ocean" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/itinerarySave"
-            style="@style/Widget.Viaja.Journey.Primary"
+            style="@style/Widget.Viaja.Button.Primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Salvar roteiro" />
+            android:text="Salvar roteiro"
+            android:textColor="@color/redesign_forest"
+            app:backgroundTint="@color/redesign_coral" />
     </LinearLayout>
 </ScrollView>

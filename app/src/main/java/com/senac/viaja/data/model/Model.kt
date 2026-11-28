@@ -17,7 +17,8 @@ data class ViajaUser(
     val id: Long,
     val email: String,
     val name: String?,
-    val defaultMode: String? = null
+    val defaultMode: String? = null,
+    val preferenceLevel: Int? = null
 )
 
 data class LoginResponse(
@@ -63,7 +64,12 @@ data class Place(
     val phone: String? = null,
     val openingHours: String? = null,
     val googleMapsUri: String? = null,
-    val photoName: String? = null
+    val photoName: String? = null,
+    val city: String? = null,
+    val state: String? = null,
+    val country: String? = null,
+    val photoAttribution: String? = null,
+    val photoAttributionUri: String? = null
 )
 
 

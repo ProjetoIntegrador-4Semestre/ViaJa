@@ -1,7 +1,7 @@
 package com.senac.viaja.data.model
 data class InterestOption(val id: Long,val name: String)
-data class AccountProfile(val id: Long,val name: String,val email: String,val defaultMode: String,val interestIds: List<Long>,val interests: List<InterestOption>)
-data class ProfileWrite(val name: String,val email: String,val defaultMode: String,val interestIds: Set<Long>,val currentPassword: String?)
+data class AccountProfile(val id: Long,val name: String,val email: String,val defaultMode: String,val interestIds: List<Long>,val interests: List<InterestOption>,val preferenceLevel: Int? = null)
+data class ProfileWrite(val name: String,val email: String,val defaultMode: String,val interestIds: Set<Long>,val currentPassword: String?,val preferenceLevel: Int? = null)
 data class ProfileSession(val token: String,val user: AccountProfile)
 data class DiscoveryOptions(val cities: List<City>,val types: List<String>)
 data class DiscoveryPage(val places: List<Place>,val total: Long,val page: Int,val hasMore: Boolean)
@@ -15,7 +15,7 @@ data class TripBundle(val schemaVersion: Int,val ownerId: Long,val downloadedAt:
 data class AiQuota(val available: Boolean,val remaining: Int,val dailyRemaining: Int,val period: String,val renewsAt: String)
 data class RemoteAiSession(val id: String,val tripId: Long?,val title: String)
 data class AiSessionWrite(val tripId: Long?)
-data class AiMessageWrite(val requestId: String,val text: String,val kind: String,val days: Int?,val mode: String?,val pace: String?)
+data class AiMessageWrite(val requestId: String,val text: String,val kind: String,val days: Int?,val mode: String?,val pace: String?,val preferenceLevel: Int? = null)
 data class AiTurn(val requestId: String,val prompt: String,val reply: String,val stops: List<ItineraryEntry>,val applied: Boolean)
 data class RecoveryWrite(val email: String)
 data class ResetWrite(val token: String,val password: String)

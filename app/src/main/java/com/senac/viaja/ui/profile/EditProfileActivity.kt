@@ -8,7 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.checkbox.MaterialCheckBox
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.slider.Slider
 import com.senac.viaja.R
 import com.senac.viaja.ui.main.*
 import com.senac.viaja.data.repository.AuthRepository
@@ -30,6 +30,7 @@ class EditProfileActivity: AppCompatActivity(){
         scrollToInterests = savedInstanceState?.getBoolean(EXTRA_INTERESTS)
             ?: intent.getBooleanExtra(EXTRA_INTERESTS, false)
         body=journey("Seu perfil");
+        setPageRefresh { state.load(requestedMode) }
         state=ViewModelProvider(this)[ProfileEditState::class.java];
         if(!state.ready){
             if(savedInstanceState?.getLong("owner")==owner && savedInstanceState.getBoolean("hasDraft")){
@@ -38,10 +39,14 @@ class EditProfileActivity: AppCompatActivity(){
                 state.selected=savedInstanceState.getLongArray("interests")?.toMutableSet()?:state.selected;
                 state.name=savedInstanceState.getString("name")?:user.name.orEmpty();
                 state.email=savedInstanceState.getString("email")?:user.email
+                state.originalEmail=savedInstanceState.getString("originalEmail")?:user.email
+                state.preferenceLevel=savedInstanceState.getInt("preferenceLevel",if(state.mode=="work")100 else 0)
             } else {
                 state.mode=requestedMode?:user.defaultMode?:"tourism";
                 state.name=user.name.orEmpty();
                 state.email=user.email
+                state.originalEmail=user.email
+                state.preferenceLevel=user.preferenceLevel?:if(state.mode=="work")100 else 0
             }
         };
         state.changed.observe(this){
@@ -56,11 +61,14 @@ class EditProfileActivity: AppCompatActivity(){
         out.putLongArray("interests",state.selected.toLongArray());
         out.putString("name",state.name);
         out.putString("email",state.email);
+        out.putString("originalEmail",state.originalEmail);
+        out.putInt("preferenceLevel",state.preferenceLevel);
         out.putBoolean(EXTRA_INTERESTS, scrollToInterests)
         super.onSaveInstanceState(out)
     }
     private fun render(){
         if(isFinishing||isDestroyed)return;
+        if(!state.busy)finishPageRefresh()
         val auth=AuthRepository(this);
         if(auth.getUser()?.id!=owner){
             finish();
@@ -90,20 +98,34 @@ class EditProfileActivity: AppCompatActivity(){
             doAfterTextChanged{
                 state.email=it.toString()
             }
+            setOnFocusChangeListener{_,hasFocus->if(!hasFocus)state.notifyChanged()}
         }
-        body.entry("Senha atual · necessária para trocar o e-mail",state.password,InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD).apply{
-            isSaveEnabled=false;
-            isEnabled=!state.busy;
-            doAfterTextChanged{
-                state.password=it.toString()
+        if(state.email.trim()!=state.originalEmail.trim()){
+            body.entry("Senha atual · necessária apenas para trocar o e-mail",state.password,InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD).apply{
+                isSaveEnabled=false;
+                isEnabled=!state.busy;
+                doAfterTextChanged{
+                    state.password=it.toString()
+                }
             }
         }
-        body.press("Modo inicial: ${if(state.mode=="work")"Trabalho" else "Turismo"}"){
-            MaterialAlertDialogBuilder(this).setItems(arrayOf("Turismo","Trabalho")){
-                _,index->state.mode=if(index==1)"work" else "tourism";
-                state.notifyChanged()
-            }.show()
-        }.isEnabled=!state.busy
+        val preferenceName=body.words(TravelPreference.label(state.preferenceLevel),18f)
+        val preferenceDetail=body.words(TravelPreference.description(state.preferenceLevel),13f)
+        body.addView(Slider(this).apply{
+            valueFrom=0f
+            valueTo=100f
+            stepSize=25f
+            value=state.preferenceLevel.toFloat()
+            isEnabled=!state.busy
+            addOnChangeListener{_,newValue,fromUser->
+                if(fromUser){
+                    state.preferenceLevel=newValue.toInt()
+                    state.mode=TravelPreference.mode(state.preferenceLevel)
+                    preferenceName.text=TravelPreference.label(state.preferenceLevel)
+                    preferenceDetail.text=TravelPreference.description(state.preferenceLevel)
+                }
+            }
+        })
         val interestsHeading = body.words(getString(R.string.profile_interests), 19f)
         state.options.forEach{
             option->body.addView(MaterialCheckBox(this).apply{
@@ -118,9 +140,6 @@ class EditProfileActivity: AppCompatActivity(){
         body.press("Salvar perfil"){
             state.save()
         }.isEnabled=state.ready&&!state.busy
-        body.press("Tentar carregar novamente"){
-            state.load(requestedMode)
-        }.isEnabled=!state.busy
         if (scrollToInterests && state.ready) {
             body.post {
                 if (interestsHeading.parent == body) {

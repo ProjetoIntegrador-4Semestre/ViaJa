@@ -7,7 +7,9 @@ class ProfileEditState: ViewModel(){
     var owner=0L;
     var name="";
     var email="";
+    var originalEmail="";
     var mode="tourism";
+    var preferenceLevel=50;
     var password="";
     var selected=mutableSetOf<Long>();
     var options=emptyList<InterestOption>();
@@ -28,7 +30,9 @@ class ProfileEditState: ViewModel(){
             if(!ready&&!restoredForm){
                 name=it.name;
                 email=it.email;
+                originalEmail=it.email;
                 mode=requestedMode ?: it.defaultMode;
+                preferenceLevel=it.preferenceLevel ?: if(mode=="work")100 else 0;
                 selected=it.interestIds.toMutableSet()
             };
             options=it.interests;
@@ -54,7 +58,7 @@ class ProfileEditState: ViewModel(){
         notifyChanged();
         ApiClient.service.saveAccount(ProfileWrite(name.trim(),email.trim(),mode,selected,password.ifBlank{
             null
-        })).deliver({
+        },preferenceLevel)).deliver({
             password="";
             result=it;
             busy=false;

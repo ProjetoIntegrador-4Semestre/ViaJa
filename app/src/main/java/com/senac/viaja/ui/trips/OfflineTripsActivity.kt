@@ -14,6 +14,8 @@ import com.senac.viaja.ui.auth.LoginActivity
 import com.senac.viaja.ui.main.journey
 import com.senac.viaja.ui.main.press
 import com.senac.viaja.ui.main.words
+import com.senac.viaja.ui.main.setPageRefresh
+import com.senac.viaja.ui.main.finishPageRefresh
 
 class OfflineTripsActivity : AppCompatActivity() {
     private lateinit var state: OfflineTripsState
@@ -23,6 +25,7 @@ class OfflineTripsActivity : AppCompatActivity() {
         setTheme(R.style.Theme_Viaja_Journey)
         super.onCreate(saved)
         body = journey("Viagens baixadas")
+        setPageRefresh { state.load() }
         state = ViewModelProvider(this)[OfflineTripsState::class.java]
         if (state.selectedId == null) state.selectedId = saved?.getString("offline_trip")
         state.changed.observe(this) { render() }
@@ -60,7 +63,7 @@ class OfflineTripsActivity : AppCompatActivity() {
         }
         state.error?.let { body.words(it) }
         if (state.busy) body.words("Atualizando downloads…")
-        if (state.error != null) body.press("Tentar novamente") { state.load() }.isEnabled = !state.busy
+        if (!state.busy) finishPageRefresh()
         val selected = state.items.firstOrNull { it.trip.id == state.selectedId }
         if (selected != null) {
             read(selected)

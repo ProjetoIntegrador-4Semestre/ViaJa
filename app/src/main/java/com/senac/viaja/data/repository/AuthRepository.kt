@@ -94,7 +94,7 @@ class AuthRepository(context: Context) {
         val id = prefs.all["user_id"] as? Long ?: return null
         val email = prefs.getString("user_email", null)
         if (id <= 0 || email.isNullOrBlank()) return null
-        return ViajaUser(id, email, prefs.getString("user_name", null), prefs.getString("user_mode", null))
+        return ViajaUser(id, email, prefs.getString("user_name", null), prefs.getString("user_mode", null), prefs.getInt("user_preference_level", -1).takeIf { it >= 0 })
     }
 
     fun clearSession(revokeOffline: Boolean = true) {
@@ -135,6 +135,7 @@ class AuthRepository(context: Context) {
             .putString("user_mode", token.user.defaultMode)
             .putString("user_email", token.user.email)
             .putString("user_name", token.user.name ?: "")
+            .putInt("user_preference_level", token.user.preferenceLevel ?: if (token.user.defaultMode == "work") 100 else 0)
             .apply()
         applicationContext.getSharedPreferences("viaja_offline_access",Context.MODE_PRIVATE).edit().putLong("owner",token.user.id).apply()
     }

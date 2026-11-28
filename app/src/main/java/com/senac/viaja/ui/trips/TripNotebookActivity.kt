@@ -1,6 +1,7 @@
 package com.senac.viaja.ui.trips
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.TextUtils
@@ -20,6 +21,8 @@ import com.senac.viaja.R
 import com.senac.viaja.data.model.NotebookNote
 import com.senac.viaja.data.repository.AuthRepository
 import com.senac.viaja.ui.main.setPageContent
+import com.senac.viaja.ui.main.setPageRefresh
+import com.senac.viaja.ui.main.finishPageRefresh
 
 class TripNotebookActivity : AppCompatActivity() {
     private lateinit var model: TripNotebookViewModel
@@ -32,6 +35,7 @@ class TripNotebookActivity : AppCompatActivity() {
         val owner = AuthRepository(this).getUser()?.id ?: run { finish(); return }
         val id = intent.getLongExtra(TRIP_ID, -1L).takeIf { it > 0 } ?: run { finish(); return }
         setPageContent(R.layout.activity_trip_notebook, "Notas e checklist", null) { closePage() }
+        setPageRefresh { if (isOwner()) model.load() else finish() }
         model = ViewModelProvider(this)[TripNotebookViewModel::class.java]
         val newModel = model.ownerId == 0L
         model.tripId = id
@@ -55,7 +59,6 @@ class TripNotebookActivity : AppCompatActivity() {
         findViewById<View>(R.id.notebookAddItem).setOnClickListener { if (isOwner()) model.openItem() else finish() }
         findViewById<View>(R.id.notebookSave).setOnClickListener { if (isOwner()) model.saveEditor() else finish() }
         findViewById<View>(R.id.notebookCancel).setOnClickListener { discardEditor { model.cancelEditor() } }
-        findViewById<View>(R.id.notebookReload).setOnClickListener { if (isOwner()) model.load() else finish() }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = closePage()
         })
@@ -100,6 +103,7 @@ class TripNotebookActivity : AppCompatActivity() {
     private fun render() {
         if (isFinishing || isDestroyed) return
         if (!isOwner()) { finish(); return }
+        if (!model.notesLoading && !model.checklistLoading) finishPageRefresh()
         findViewById<TextView>(R.id.notebookSubtitle).text = if (model.localId == null)
             "${model.tripName}\nSuas anotações e preparativos em um lugar."
         else "${model.contextName.ifBlank { "Parada selecionada" }}\nAnotações desta parada · checklist da viagem inteira."
@@ -119,7 +123,6 @@ class TripNotebookActivity : AppCompatActivity() {
         showCounter()
         findViewById<View>(R.id.notebookSave).isEnabled = !model.busy && (!model.editorChecklist || model.checklistSupported)
         findViewById<View>(R.id.notebookCancel).isEnabled = !model.busy
-        findViewById<View>(R.id.notebookReload).isEnabled = !model.busy && !model.notesLoading && !model.checklistLoading
         findViewById<View>(R.id.notebookAddNote).isEnabled = !model.busy && !model.editorVisible && model.notesReady && !model.notesLoading
         findViewById<View>(R.id.notebookAddItem).isEnabled = !model.busy && !model.editorVisible && model.checklistSupported && !model.checklistLoading
         findViewById<TextView>(R.id.notebookNotesTitle).text = if (model.localId == null) "Anotações da viagem" else "Anotações da parada"
@@ -134,8 +137,8 @@ class TripNotebookActivity : AppCompatActivity() {
         model.notes.forEach { note ->
             val row = row()
             row.addView(label(note.note.orEmpty()).apply { maxLines = 5; ellipsize = TextUtils.TruncateAt.END })
-            row.addView(action("Abrir / editar") { model.openNote(note) })
-            row.addView(action("Excluir anotação") {
+            row.addView(action("Abrir / editar", R.drawable.ic_edit_note) { model.openNote(note) })
+            row.addView(action("Excluir anotação", R.drawable.ic_delete, destructive = true) {
                 confirmDelete("Excluir esta anotação?") { model.deleteNote(note) }
             })
             notes.addView(row)
@@ -161,8 +164,8 @@ class TripNotebookActivity : AppCompatActivity() {
                     if (checked != item.completed && isOwner()) model.toggle(item)
                 }
             })
-            row.addView(action("Editar item") { model.openItem(item) })
-            row.addView(action("Excluir item") { confirmDelete("Excluir este item?") { model.deleteItem(item) } })
+            row.addView(action("Editar item", R.drawable.ic_edit_note) { model.openItem(item) })
+            row.addView(action("Excluir item", R.drawable.ic_delete, destructive = true) { confirmDelete("Excluir este item?") { model.deleteItem(item) } })
             items.addView(row)
         }
     }
@@ -170,11 +173,22 @@ class TripNotebookActivity : AppCompatActivity() {
     private fun label(text: String) = TextView(this).apply { this.text = text; textSize = 15f; setTextColor(getColor(R.color.vi_ink)); setPadding(0, dp(16), 0, 0) }
     private fun row() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(8)) }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
-    private fun action(text: String, onClick: () -> Unit) = MaterialButton(this, null, android.R.attr.borderlessButtonStyle).apply {
+    private fun action(text: String, iconResource: Int, destructive: Boolean = false, onClick: () -> Unit) = MaterialButton(this).apply {
         this.text = text
         minHeight = dp(48)
+        insetTop = 0
+        insetBottom = 0
+        cornerRadius = dp(16)
+        strokeWidth = dp(2)
         isEnabled = !model.busy && !model.editorVisible
-        setTextColor(getColor(R.color.vi_primary))
+        setIconResource(iconResource)
+        iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+        iconPadding = dp(10)
+        backgroundTintList = ColorStateList.valueOf(getColor(if (destructive) R.color.destructive else R.color.redesign_sky))
+        strokeColor = ColorStateList.valueOf(getColor(if (destructive) R.color.destructive else R.color.redesign_ocean))
+        setTextColor(getColor(if (destructive) R.color.white else R.color.redesign_forest))
+        iconTint = ColorStateList.valueOf(currentTextColor)
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }
         setOnClickListener { if (isOwner()) onClick() else finish() }
     }
 

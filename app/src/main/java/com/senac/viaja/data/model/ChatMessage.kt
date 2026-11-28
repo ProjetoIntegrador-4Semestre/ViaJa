@@ -15,6 +15,7 @@ data class ChatSession(
     val tripName: String = "",
     var mode: String = "tourism",
     var pace: String = "Equilibrado",
+    var preferenceLevel: Int = 50,
     var draft: String = "",
     val messages: MutableList<ChatMessage> = mutableListOf(),
     var pending: AiMessageWrite? = null,
