@@ -6,6 +6,8 @@ Premissa autorizada em 17/11; implementação atualizada em 18/11/2026. A imagem
 
 A conversa ocupa o centro; usuário à direita, Vi à esquerda. Cabeçalho e contexto são compactos; quota e ações aparecem quando úteis. Sem barras promocionais, amenidades fictícias ou botões de voz/anexo sem implementação. O teclado deve preservar o compositor. A resposta da Vi é exibida incrementalmente por SSE e reconciliada com o turno final validado pela API.
 
+Quando o provedor configurado falha antes de entregar texto, a API responde em modo demonstrativo explicitamente identificado. Conversas recebem orientação local conservadora; propostas usam apenas lugares presentes no catálogo e continuam dependendo da aprovação da pessoa. Uma interrupção depois que o texto externo começou não mistura as duas origens: o turno falha e pode ser retomado com o mesmo identificador.
+
 | Token | Cor | Uso |
 | --- | --- | --- |
 | vi_canvas | #F6F7F3 | Fundo marfim |
