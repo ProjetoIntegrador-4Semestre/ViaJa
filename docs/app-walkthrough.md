@@ -91,7 +91,7 @@ Ao retomar o app ou tocar em **Atualizar status**, a tela consulta novamente `GE
 
 Com Premium ativo, **Cancelar no Stripe** abre o portal onde a pessoa escolhe a assinatura e confirma o cancelamento. O app chama `POST /billing/stripe/portal`, a API cria uma sessão para aquele cliente e o Android abre a URL de `billing.stripe.com` no navegador. Ao voltar, o app consulta o status novamente.
 
-A API considera o Premium ativo enquanto o período pago estiver vigente e o status estiver em `active` ou `past_due`. Com o cancelamento no fim do ciclo, a tela mostra **Renovação cancelada** e a data até a qual o Premium continua disponível. Uma renovação confirmada pode estender essa data. Esse fluxo usa os registros de cobrança Stripe em ambiente de testes. O CRUD de `Subscription` que também existe no projeto é separado.
+A API considera o Premium ativo enquanto o período pago estiver vigente e o status estiver em `active` ou `past_due`. Com o cancelamento no fim do ciclo, a tela mostra **Renovação cancelada** e a data até a qual o Premium continua disponível. Uma renovação confirmada pode estender essa data. Esse fluxo usa os registros de cobrança Stripe em ambiente de testes e é a única fonte de verdade do acesso Premium.
 
 ### Configuração para a demonstração
 

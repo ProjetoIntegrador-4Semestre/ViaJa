@@ -229,19 +229,6 @@ interface ApiService {
     @POST("billing/stripe/portal")
     fun openStripePortal(): Call<StripeHostedUrl>
 
-    @GET("subscriptions/users/{userId}")
-    fun getSubscriptionByUser(@Path("userId") userId: Long): Call<Any>
-
-    @POST("subscriptions")
-    fun createSubscription(@Body body: Any): Call<Any>
-
-    @PUT("subscriptions/{id}")
-    fun updateSubscription(@Path("id") id: Long, @Body body: Any): Call<Any>
-
-    @DELETE("subscriptions/{id}")
-    fun deleteSubscription(@Path("id") id: Long): Call<Any>
-
-
     @POST("trip-locals")
     fun addTripLocal(@Body stop: TripLocal): Call<TripLocal>
 

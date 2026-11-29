@@ -156,18 +156,6 @@ data class City(
 
 
 
-data class Subscription(
-    val id: Long?,
-    val userId: Long?,
-    val plan: String?,
-    val status: String?,
-    val amount: Double?,
-    val startedAt: String?,
-    val expiresAt: String?
-)
-
-
-
 data class TripLocal(
     val tripId: Long?,
     val localId: Long?,

@@ -7,7 +7,6 @@ import androidx.lifecycle.MutableLiveData
 import com.senac.viaja.data.model.City
 import com.senac.viaja.data.model.Place
 import com.senac.viaja.data.model.SavedItem
-import com.senac.viaja.data.model.Subscription
 import com.senac.viaja.data.model.Trip
 import com.senac.viaja.data.model.TripResponse
 import com.senac.viaja.data.model.ViajaUser
@@ -15,7 +14,6 @@ import com.senac.viaja.data.repository.CityRepository
 import com.senac.viaja.data.repository.PlaceCallback
 import com.senac.viaja.data.repository.PlaceRepository
 import com.senac.viaja.data.repository.SavedRepository
-import com.senac.viaja.data.repository.SubscriptionRepository
 import com.senac.viaja.data.repository.TripRepository
 import com.senac.viaja.data.repository.UserRepository
 import com.senac.viaja.data.remote.ApiClient
@@ -186,34 +184,6 @@ class UserViewModel(application: Application) : AndroidViewModel(application) {
                onSuccess: () -> Unit,
                onError: (String) -> Unit) {
         repository.update(id, name, email, onSuccess, onError)
-    }
-}
-
-class SubscriptionViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val repository = SubscriptionRepository()
-
-    private val _subscription = MutableLiveData<Subscription>()
-    val subscription: LiveData<Subscription> = _subscription
-
-    private val _loading = MutableLiveData<Boolean>(false)
-    val loading: LiveData<Boolean> = _loading
-
-    private val _error = MutableLiveData<String>()
-    val error: LiveData<String> = _error
-
-    fun getByUser(userId: Long) {
-        _loading.value = true
-        repository.getByUser(userId,
-            { sub ->
-                _loading.value = false
-                _subscription.value = sub
-            },
-            { message ->
-                _loading.value = false
-                _error.value = message
-            }
-        )
     }
 }
 
