@@ -13,6 +13,8 @@ O app foi desenvolvido como Projeto Integrador do Senac. O app é escrito em Kot
 
 O app também tem um fluxo de assinatura Premium para testes. Ele abre o pagamento e o gerenciamento da assinatura no navegador e consulta a API para atualizar o status da conta.
 
+A Vi mostra a resposta conforme o texto chega da API. A versão completa só é confirmada no histórico depois que o servidor valida e salva o turno; uma retomada usa o mesmo identificador para não duplicar a mensagem. O perfil também permite excluir definitivamente a conta e seus dados relacionados mediante confirmação.
+
 ## Como rodar no Android Studio
 
 Abra este repositório no Android Studio, instale o SDK do Android 37 e aguarde a sincronização do Gradle. O app roda em dispositivos com Android 7.0 (API 24) ou superior.
@@ -35,6 +37,8 @@ adb reverse tcp:18080 tcp:18080
 ```
 
 Para apontar um build de desenvolvimento a outro ambiente, informe explicitamente `-PapiBaseUrl=https://api.exemplo/`.
+
+Somente o build de desenvolvimento aceita HTTP para viabilizar o servidor local com `adb reverse`. O build de produção recusa tráfego sem TLS e usa exclusivamente a API HTTPS configurada no projeto.
 
 Abra o app no emulador e entre com a conta de demonstração local, `rafael@email.com`, e a senha `senha123`.
 

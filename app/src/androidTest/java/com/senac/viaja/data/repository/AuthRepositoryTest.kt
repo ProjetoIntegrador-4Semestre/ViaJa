@@ -4,6 +4,10 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
 import android.util.Base64
+import android.content.BroadcastReceiver
+import android.content.Intent
+import android.content.IntentFilter
+import androidx.core.content.ContextCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.senac.viaja.data.remote.ApiClient
@@ -22,6 +26,11 @@ class AuthRepositoryTest {
         }
         val prefs = context.getSharedPreferences("viaja_session", Context.MODE_PRIVATE)
         val repository = AuthRepository(context)
+        val expired=java.util.concurrent.atomic.AtomicBoolean(false)
+        val receiver=object:BroadcastReceiver(){
+            override fun onReceive(context:Context,intent:Intent){expired.set(true)}
+        }
+        ContextCompat.registerReceiver(context,receiver,IntentFilter(SESSION_EXPIRED_ACTION),ContextCompat.RECEIVER_NOT_EXPORTED)
         try {
             prefs.edit().clear().putString("auth_token", "bearer-token").commit()
             assertNull(repository.getUser())
@@ -45,12 +54,15 @@ class AuthRepositoryTest {
             assertEquals(token, repository.getToken())
             ApiClient.AuthSession.onUnauthorized?.invoke(token)
             assertNull(repository.getUser())
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            assertTrue(expired.get())
 
             val expired = Base64.encodeToString("{\"exp\":1,\"sub\":\"session@example.com\"}".toByteArray(), Base64.URL_SAFE or Base64.NO_WRAP)
             prefs.edit().putString("auth_token", "header.$expired.signature").commit()
             assertNull(repository.getToken())
             assertFalse(prefs.contains("auth_token"))
         } finally {
+            context.unregisterReceiver(receiver)
             repository.clearSession()
             ApiClient.AuthSession.tokenProvider = null
             ApiClient.AuthSession.onUnauthorized = null

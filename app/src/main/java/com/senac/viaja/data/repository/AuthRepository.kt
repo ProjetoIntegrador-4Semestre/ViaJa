@@ -9,6 +9,8 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
+const val SESSION_EXPIRED_ACTION="com.senac.viaja.SESSION_EXPIRED"
+
 class AuthRepository(context: Context) {
 
     private val applicationContext = context.applicationContext
@@ -21,7 +23,10 @@ class AuthRepository(context: Context) {
         ApiClient.AuthSession.tokenProvider = { getToken() }
         ApiClient.AuthSession.onUnauthorized = { rejectedToken ->
             val current = prefs.getString("auth_token", null)?.let { runCatching { SessionCipher.decrypt(it) }.getOrNull() }
-            if (current == rejectedToken) clearSession()
+            if (current == rejectedToken){
+                clearSession()
+                applicationContext.sendBroadcast(android.content.Intent(SESSION_EXPIRED_ACTION).setPackage(applicationContext.packageName))
+            }
         }
     }
 

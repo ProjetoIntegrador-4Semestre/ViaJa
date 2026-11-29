@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.TextView
 import android.widget.Toast
+import android.widget.EditText
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
@@ -12,11 +13,13 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.Slider
 import com.senac.viaja.R
 import com.senac.viaja.data.model.AccountProfile
+import com.senac.viaja.data.model.DeleteAccountWrite
 import com.senac.viaja.data.model.ProfileWrite
 import com.senac.viaja.data.model.StripeSubscription
 import com.senac.viaja.data.model.ViajaUser
 import com.senac.viaja.data.remote.ApiClient
 import com.senac.viaja.data.remote.deliver
+import com.senac.viaja.data.remote.apiErrorMessage
 import com.senac.viaja.data.repository.AuthRepository
 import com.senac.viaja.data.repository.BillingRepository
 import com.senac.viaja.ui.auth.LoginActivity
@@ -65,6 +68,7 @@ class ProfileActivity : AppCompatActivity() {
             startActivity(Intent(this, TermsPrivacyActivity::class.java))
         }
         findViewById<MaterialButton>(R.id.btnProfileLogout).setOnClickListener { confirmLogout() }
+        findViewById<MaterialButton>(R.id.btnDeleteAccount).setOnClickListener { confirmAccountDeletion() }
     }
 
     override fun onResume() {
@@ -184,6 +188,7 @@ class ProfileActivity : AppCompatActivity() {
             if (user == null) R.string.profile_login else R.string.profile_edit
         )
         findViewById<MaterialButton>(R.id.btnProfileLogout).isVisible = user != null
+        findViewById<MaterialButton>(R.id.btnDeleteAccount).isVisible = user != null
 
         val mode = user?.defaultMode
         val tourism = mode == "tourism"
@@ -274,5 +279,41 @@ class ProfileActivity : AppCompatActivity() {
                 finish()
             }
             .show()
+    }
+
+    private fun confirmAccountDeletion(){
+        val password=EditText(this).apply{
+            hint=getString(R.string.profile_delete_password)
+            inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.profile_delete_title)
+            .setMessage(R.string.profile_delete_message)
+            .setView(password)
+            .setNegativeButton(R.string.profile_logout_keep,null)
+            .setPositiveButton(R.string.profile_delete_confirm){_,_->deleteAccount(password.text.toString())}
+            .show()
+    }
+
+    private fun deleteAccount(password:String){
+        val button=findViewById<MaterialButton>(R.id.btnDeleteAccount)
+        button.isEnabled=false
+        ApiClient.service.deleteAccount(DeleteAccountWrite(password.takeIf{it.isNotBlank()})).enqueue(object:retrofit2.Callback<Void>{
+            override fun onResponse(call:Call<Void>,response:retrofit2.Response<Void>){
+                if(response.isSuccessful){
+                    auth.clearSession()
+                    startActivity(Intent(this@ProfileActivity,LoginActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+                    finish()
+                }else{
+                    button.isEnabled=true
+                    Toast.makeText(this@ProfileActivity,apiErrorMessage(response.code()),Toast.LENGTH_LONG).show()
+                }
+            }
+            override fun onFailure(call:Call<Void>,failure:Throwable){
+                button.isEnabled=true
+                Toast.makeText(this@ProfileActivity,"Não foi possível confirmar a exclusão. Tente novamente.",Toast.LENGTH_LONG).show()
+            }
+        })
     }
 }

@@ -1,6 +1,9 @@
 package com.senac.viaja.ui.main
 
 import android.content.Intent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
 import android.graphics.Color
 import android.view.View
 import android.widget.FrameLayout
@@ -15,11 +18,16 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.senac.viaja.R
 import com.senac.viaja.ui.places.AiTripChatActivity
 import com.senac.viaja.ui.trips.TripListActivity
+import com.senac.viaja.ui.auth.WelcomeActivity
+import com.senac.viaja.data.repository.SESSION_EXPIRED_ACTION
 
 internal enum class PageTab(val menuId: Int, val destination: Class<out AppCompatActivity>) {
     HOME(R.id.nav_home, HomeActivity::class.java),
@@ -58,6 +66,7 @@ internal fun AppCompatActivity.setPageContent(
     topLevel: Boolean = false,
     onBack: (() -> Unit)? = null
 ): TextView {
+    installSessionExpiryRedirect()
     val systemBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
     enableEdgeToEdge(statusBarStyle = systemBarStyle, navigationBarStyle = systemBarStyle)
     val root = layoutInflater.inflate(R.layout.page_frame, null)
@@ -126,4 +135,20 @@ internal fun AppCompatActivity.setPageContent(
     }
     setContentView(root)
     return titleView
+}
+
+private fun AppCompatActivity.installSessionExpiryRedirect(){
+    val receiver=object:BroadcastReceiver(){
+        override fun onReceive(context:Context,intent:Intent){
+            startActivity(Intent(this@installSessionExpiryRedirect,WelcomeActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+            finish()
+        }
+    }
+    ContextCompat.registerReceiver(this,receiver,IntentFilter(SESSION_EXPIRED_ACTION),ContextCompat.RECEIVER_NOT_EXPORTED)
+    lifecycle.addObserver(object:DefaultLifecycleObserver{
+        override fun onDestroy(owner:LifecycleOwner){
+            runCatching{unregisterReceiver(receiver)}
+        }
+    })
 }

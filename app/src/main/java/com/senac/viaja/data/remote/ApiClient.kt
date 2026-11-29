@@ -12,6 +12,7 @@ import retrofit2.http.Part
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.HTTP
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -132,6 +133,7 @@ private data class AiStreamError(val status:Int,val message:String?)
 interface ApiService {
     @GET("account/profile") fun account(): Call<AccountProfile>
     @PUT("account/profile") fun saveAccount(@Body body: ProfileWrite): Call<ProfileSession>
+    @HTTP(method="DELETE",path="account/profile",hasBody=true) fun deleteAccount(@Body body: DeleteAccountWrite): Call<Void>
     @GET("discovery/options") fun discoveryOptions(): Call<DiscoveryOptions>
     @GET("discovery/places") fun discover(@Query("q") query: String,@Query("cityId") city: Long?,@Query("type") type: String?,@Query("maxPrice") maxPrice: Long?,@Query("minRating") rating: Float?,@Query("sort") sort: String,@Query("page") page: Int): Call<DiscoveryPage>
     @PUT("discovery/places/{id}/rating") fun rate(@Path("id") id: String,@Body body: RatingWrite): Call<RatingResult>
@@ -168,10 +170,6 @@ interface ApiService {
 
     @PUT("users/{id}")
     fun updateUser(@Path("id") id: Long, @Body body: Any): Call<Any>
-
-    @DELETE("users/{id}")
-    fun deleteUser(@Path("id") id: Long): Call<Any>
-
 
     @GET("places/search")
     fun searchPlaces(@Query("q") q: String?): Call<List<Place>>

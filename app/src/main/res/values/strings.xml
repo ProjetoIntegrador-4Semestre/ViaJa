@@ -21,4 +21,9 @@
     <string name="profile_logout_title">Sair da conta?</string>
     <string name="profile_logout_keep">Manter</string>
     <string name="profile_logout_confirm">Sair</string>
+    <string name="profile_delete_account">Excluir conta</string>
+    <string name="profile_delete_title">Excluir a conta definitivamente?</string>
+    <string name="profile_delete_message">Viagens, lugares salvos, conversas e dados da conta serão apagados. Se você entra com senha, informe-a para confirmar.</string>
+    <string name="profile_delete_password">Senha atual</string>
+    <string name="profile_delete_confirm">Excluir definitivamente</string>
 </resources>

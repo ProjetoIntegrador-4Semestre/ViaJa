@@ -4,7 +4,7 @@ Premissa autorizada em 17/11; implementação atualizada em 18/11/2026. A imagem
 
 ## Composição
 
-A conversa ocupa o centro; usuário à direita, Vi à esquerda. Cabeçalho e contexto são compactos; quota e ações aparecem quando úteis. Sem barras promocionais, amenidades fictícias ou botões de voz/anexo sem implementação. O teclado deve preservar o compositor; validação visual no APK ainda está pendente.
+A conversa ocupa o centro; usuário à direita, Vi à esquerda. Cabeçalho e contexto são compactos; quota e ações aparecem quando úteis. Sem barras promocionais, amenidades fictícias ou botões de voz/anexo sem implementação. O teclado deve preservar o compositor. A resposta da Vi é exibida incrementalmente por SSE e reconciliada com o turno final validado pela API.
 
 | Token | Cor | Uso |
 | --- | --- | --- |
