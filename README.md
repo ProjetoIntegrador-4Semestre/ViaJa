@@ -27,12 +27,14 @@ A chave Android é diferente da chave de servidor usada pela API para consultar 
 
 Com a chave configurada, a ficha do lugar exibe o mapa nativo e oferece Street View quando houver panorama próximo às coordenadas. Se o catálogo trouxer apenas o endereço, o app pede à API as coordenadas antes de montar o mapa. Pessoas autenticadas também podem calcular uma rota a partir da localização atual e vê-la desenhada na ficha. A descoberta, a geocodificação e o cálculo da rota continuam passando pela API do Viajá; o APK não chama os serviços web do Google diretamente.
 
-A configuração padrão usa a API hospedada. Para testar o app com o backend da sua máquina, siga o [README da API](https://github.com/ProjetoIntegrador-4Semestre/viaja-api-spring) e deixe o servidor rodando na porta 18080. Com o emulador iniciado, execute na raiz deste repositório:
+Os builds de desenvolvimento e produção usam a API hospedada no Render por padrão. Para testar o app com o backend da sua máquina, siga o [README da API](https://github.com/ProjetoIntegrador-4Semestre/viaja-api-spring), deixe o servidor rodando na porta 18080 e, com o emulador iniciado, encaminhe a porta:
 
 ```sh
 adb reverse tcp:18080 tcp:18080
 ./gradlew :app:installDebug -PapiBaseUrl=http://127.0.0.1:18080/
 ```
+
+Para apontar um build de desenvolvimento a outro ambiente, informe explicitamente `-PapiBaseUrl=https://api.exemplo/`.
 
 Abra o app no emulador e entre com a conta de demonstração local, `rafael@email.com`, e a senha `senha123`.
 

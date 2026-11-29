@@ -122,7 +122,7 @@ class TripItineraryActivity : AppCompatActivity() {
         }
         findViewById<TextView>(R.id.itineraryAvailability).text = when {
             !model.ready -> ""
-            !model.fullEditing -> "Edição completa indisponível no momento. Horário e conclusão continuam disponíveis."
+            !model.fullEditing -> "O serviço do Viajá precisa ser atualizado para editar o roteiro completo. Horário e conclusão continuam disponíveis."
             model.duration == null -> "Sem duração definida: os dias são posições no roteiro. Salve para aplicar seus ajustes."
             else -> "${model.duration} dias de viagem. Ajuste a ordem sem alterar os horários das paradas."
         } + if (model.incomingPlaceId != null) " Escolha o dia e toque em Adicionar lugar para incluir o local selecionado." else ""

@@ -75,7 +75,7 @@ class ExpenseRepository {
     private fun message(code: Int) = when (code) {
         401 -> "Sua sessão expirou. Entre novamente."
         409 -> "Esta despesa mudou ou foi removida em outra sessão. Atualize os dados e confira a versão atual antes de editar; seu formulário foi preservado."
-        404, 405 -> "O registro de gastos está indisponível. Seus dados foram mantidos."
+        404, 405 -> "O serviço do Viajá precisa ser atualizado para registrar gastos. Seus dados foram mantidos."
         413 -> "O comprovante deve ter até 5 MiB."
         400 -> "Os dados não foram aceitos. Revise valor, data e categoria."
         else -> "Não foi possível concluir ($code). Seus dados foram mantidos."

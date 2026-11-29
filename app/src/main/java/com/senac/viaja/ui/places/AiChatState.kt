@@ -20,6 +20,7 @@ class AiChatState(app:Application):AndroidViewModel(app){
     var quota:AiQuota?=null;
     var proposal:AiTurn?=null;
     var names=emptyMap<Long,String>();
+    var interestNames=emptyList<String>();
     private var call:retrofit2.Call<AiTurn>?=null;
     private var requestGeneration=0
     private val auth=AuthRepository(app);
@@ -39,6 +40,7 @@ class AiChatState(app:Application):AndroidViewModel(app){
         }?.id;
         if(activeId==null)create(tripId,tripName,mode,auth.getUser()?.preferenceLevel ?: if(mode=="work")100 else 0);
         initialized=true;
+        refreshPersonalization()
         refreshQuota()
         if(session.messages.any { it.requestId!=null })activate(session.id)
     }
@@ -58,11 +60,22 @@ class AiChatState(app:Application):AndroidViewModel(app){
     fun refreshQuota(){
         ApiClient.service.aiQuota().deliver({
             quota=it;
+            error=null;
             notifyChanged()
         },{
             error=it;
             notifyChanged()
         })
+    }
+    fun refreshPersonalization(){
+        val currentOwner=owner?:return
+        ApiClient.service.account().deliver({ profile->
+            if(profile.id==currentOwner){
+                val selected=profile.interestIds.toSet()
+                interestNames=profile.interests.filter{it.id in selected}.map{it.name}
+                notifyChanged()
+            }
+        },{})
     }
     private fun time()=SimpleDateFormat("HH:mm",Locale.getDefault()).format(Date())
     fun send(kind:String="chat",days:Int?=null){

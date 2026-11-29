@@ -49,7 +49,11 @@ class AuthRepository(context: Context) {
                         onError(retryAfterMessage(response.headers()["Retry-After"]))
                         return
                     }
-                    val errorMsg = response.errorBody()?.string() ?: "Credenciais inválidas ou erro no servidor"
+                    val errorMsg = when (response.code()) {
+                        401 -> "E-mail ou senha inválidos."
+                        503 -> "O serviço de login está temporariamente indisponível. Tente novamente em instantes."
+                        else -> "Não foi possível entrar agora. Tente novamente."
+                    }
                     onError(errorMsg)
                 }
             }
@@ -128,12 +132,14 @@ class AuthRepository(context: Context) {
         }
     }
 
-    fun updateStoredUser(name: String, email: String) {
+    fun updateStoredUser(name: String, email: String, defaultMode: String? = null, preferenceLevel: Int? = null) {
         getUser() ?: return
-        prefs.edit()
+        val editor = prefs.edit()
             .putString("user_name", name)
             .putString("user_email", email)
-            .apply()
+        defaultMode?.let { editor.putString("user_mode", it) }
+        preferenceLevel?.let { editor.putInt("user_preference_level", it.coerceIn(0, 100)) }
+        editor.apply()
     }
 
     private fun saveSession(token: AuthToken) {

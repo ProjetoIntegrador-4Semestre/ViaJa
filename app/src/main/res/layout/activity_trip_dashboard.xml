@@ -184,7 +184,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Abrir roteiro"
+                    android:text="Abrir roteiro completo"
                     android:textColor="@color/white"
                     app:backgroundTint="@color/redesign_forest" />
             </LinearLayout>
@@ -236,7 +236,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="Conversar"
+                        android:text="Conversar com a Vi"
                         android:textColor="@color/redesign_forest"
                         app:backgroundTint="@color/white"
                         app:strokeWidth="0dp" />
@@ -282,7 +282,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="Gerenciar"
+                        android:text="Registrar gastos"
                         android:textColor="@color/redesign_ocean"
                         app:strokeColor="@color/redesign_line" />
                 </LinearLayout>
@@ -330,7 +330,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Anotações e checklist"
+                    android:text="Notas e checklist"
                     android:textColor="@color/redesign_ocean"
                     app:strokeColor="@color/redesign_line" />
 

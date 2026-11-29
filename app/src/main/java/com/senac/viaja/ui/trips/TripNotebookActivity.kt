@@ -146,7 +146,7 @@ class TripNotebookActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.notebookChecklistState).text = when {
             model.checklistLoading -> "Carregando checklist…"
             model.checklistError != null -> model.checklistError
-            model.checklistReady && !model.checklistSupported -> "O checklist ainda não está disponível. Suas anotações continuam acessíveis."
+            model.checklistReady && !model.checklistSupported -> "O serviço do Viajá precisa ser atualizado para liberar o checklist. Suas anotações continuam acessíveis."
             model.items.isEmpty() -> "Crie itens para organizar o que precisa levar ou fazer."
             else -> "${model.items.count { it.completed }} de ${model.items.size} itens concluídos"
         }

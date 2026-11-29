@@ -89,9 +89,11 @@ class ProfileActivity : AppCompatActivity() {
                 ))
                 return@deliver
             }
-            showIdentity(ViajaUser(profile.id, profile.email, profile.name, profile.defaultMode))
+            val preferenceLevel = profile.preferenceLevel ?: if (profile.defaultMode == "work") 100 else 0
+            auth.updateStoredUser(profile.name, profile.email, profile.defaultMode, preferenceLevel)
+            showIdentity(ViajaUser(profile.id, profile.email, profile.name, profile.defaultMode, preferenceLevel))
             accountProfile = profile
-            bindPreference(profile.preferenceLevel ?: if (profile.defaultMode == "work") 100 else 0)
+            bindPreference(preferenceLevel)
             val selectedIds = profile.interestIds.toSet()
             val names = profile.interests.filter { it.id in selectedIds }.map { it.name }
             showInterests(names, getString(R.string.profile_interests_empty))

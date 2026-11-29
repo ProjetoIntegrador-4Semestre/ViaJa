@@ -7,7 +7,7 @@ internal fun <T> Call<T>.deliver(success: (T)->Unit,error: (String)->Unit){
             if(response.isSuccessful&&value!=null)success(value)else error(when(response.code()){
                 401->"Entre novamente para continuar.";
                 403->"A operação exige confirmação de acesso ou um plano com esse recurso.";
-                404,405->"Este recurso ainda não está disponível no servidor.";
+                404,405->"O serviço do Viajá precisa ser atualizado para liberar este recurso.";
                 409->"Os dados mudaram. Atualize e confira antes de tentar novamente.";
                 429->retryAfterMessage(response.headers()["Retry-After"]);
                 503->"O serviço está temporariamente indisponível.";

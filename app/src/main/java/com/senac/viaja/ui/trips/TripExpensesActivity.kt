@@ -119,7 +119,7 @@ class TripExpensesActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.expensesStatus).text = model.mutationError ?: model.loadError ?: when {
             model.busy -> model.busyMessage
             model.loading -> "Atualizando gastos…"
-            model.ready && !model.supported -> "O registro de gastos ainda não está disponível. Seu orçamento continua no painel da viagem."
+            model.ready && !model.supported -> "O serviço do Viajá precisa ser atualizado para registrar gastos."
             else -> model.notice.orEmpty()
         }
         val report = model.report

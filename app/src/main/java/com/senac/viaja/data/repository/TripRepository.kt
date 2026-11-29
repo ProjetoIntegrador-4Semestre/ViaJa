@@ -50,7 +50,7 @@ class TripRepository {
                 if (response.isSuccessful && body != null) onSuccess(body)
                 else onError(when (response.code()) {
                     409 -> "O roteiro mudou em outra sessão. Recarregue antes de continuar; suas alterações ainda estão nesta tela."
-                    404, 405 -> "A edição completa está indisponível no momento. Seus pedidos de alteração foram mantidos."
+                    404, 405 -> "O serviço do Viajá precisa ser atualizado para salvar o roteiro completo. Seus ajustes foram mantidos."
                     401 -> "Sua sessão expirou. Entre novamente para salvar."
                     else -> "Não foi possível salvar (${response.code()}). Seus ajustes foram mantidos."
                 })

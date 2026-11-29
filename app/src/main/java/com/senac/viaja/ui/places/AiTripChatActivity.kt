@@ -16,6 +16,7 @@ import com.senac.viaja.data.repository.AuthRepository
 import com.senac.viaja.data.remote.*
 import com.senac.viaja.ui.main.*
 import com.senac.viaja.ui.trips.ItineraryRules
+import com.senac.viaja.ui.profile.EditProfileActivity
 import com.senac.viaja.ui.profile.TravelPreference
 class AiTripChatActivity:AppCompatActivity(){
     private lateinit var state:AiChatState;
@@ -81,7 +82,9 @@ class AiTripChatActivity:AppCompatActivity(){
     }
     override fun onResume(){
         super.onResume();
-        if(::state.isInitialized&&AuthRepository(this).getUser()?.id!=state.owner)finish()
+        if(::state.isInitialized){
+            if(AuthRepository(this).getUser()?.id!=state.owner)finish() else state.refreshPersonalization()
+        }
     }
     private fun render(){
         if(isFinishing||isDestroyed)return;
@@ -100,7 +103,12 @@ class AiTripChatActivity:AppCompatActivity(){
             "Conversa livre"
         };
         findViewById<View>(R.id.tvAiEditContext).isEnabled=!state.busy;
-        findViewById<TextView>(R.id.viContextDetail).text="${TravelPreference.label(state.session.preferenceLevel)} · ${state.session.pace}";
+        val interests=state.interestNames.take(3).joinToString(", ")
+        val modeLabel=if(state.session.mode=="work")"Trabalho" else "Turismo"
+        findViewById<TextView>(R.id.viContextDetail).text=buildString{
+            append("$modeLabel · ${state.session.pace}")
+            if(interests.isNotBlank())append("\nInteresses: $interests")
+        };
         val list=findViewById<RecyclerView>(R.id.recycler_ai_chat);
         if(list.layoutManager==null)list.layoutManager=LinearLayoutManager(this).apply{
             stackFromEnd=true
@@ -213,6 +221,7 @@ class AiTripChatActivity:AppCompatActivity(){
         }
         content.addView(slider)
         MaterialAlertDialogBuilder(this).setTitle("Ritmo desta conversa").setView(content)
+            .setNeutralButton("Editar interesses"){_,_->startActivity(EditProfileActivity.open(this,null,true))}
             .setNegativeButton("Cancelar",null).setPositiveButton("Aplicar"){_,_->
                 state.session.preferenceLevel=slider.value.toInt()
                 state.session.mode=TravelPreference.mode(state.session.preferenceLevel)
