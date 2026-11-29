@@ -53,11 +53,81 @@ object ApiClient {
         return BASE_URL.trimEnd('/') + "/places/photos?name=" + encodedName
     }
 
+    fun streamAiMessage(
+        sessionId:String,
+        body:AiMessageWrite,
+        onDelta:(String)->Unit,
+        onComplete:(AiTurn)->Unit,
+        onError:(String)->Unit
+    ):okhttp3.Call{
+        val gson=com.google.gson.Gson()
+        val request=Request.Builder()
+            .url(BASE_URL.trimEnd('/')+"/ai/sessions/$sessionId/messages/stream")
+            .header("Accept","text/event-stream")
+            .post(okhttp3.RequestBody.create(okhttp3.MediaType.parse("application/json; charset=utf-8"),gson.toJson(body)))
+            .build()
+        val network=client.newCall(request)
+        network.enqueue(object:okhttp3.Callback{
+            override fun onFailure(call:okhttp3.Call,failure:java.io.IOException){
+                if(!call.isCanceled())onError("Não foi possível confirmar a resposta da Vi. Confira sua conexão e tente novamente.")
+            }
+            override fun onResponse(call:okhttp3.Call,response:okhttp3.Response){
+                response.use{
+                    if(!it.isSuccessful){
+                        onError(apiErrorMessage(it.code(),it.header("Retry-After")))
+                        return
+                    }
+                    var event=""
+                    val data=StringBuilder()
+                    var completed=false
+                    fun dispatch(){
+                        if(data.isEmpty())return
+                        when(event){
+                            "delta"->onDelta(gson.fromJson(data.toString(),AiStreamDelta::class.java).text)
+                            "complete"->{
+                                completed=true
+                                onComplete(gson.fromJson(data.toString(),AiTurn::class.java))
+                            }
+                            "error"->{
+                                completed=true
+                                val failure=gson.fromJson(data.toString(),AiStreamError::class.java)
+                                onError(apiErrorMessage(failure.status))
+                            }
+                        }
+                        event=""
+                        data.setLength(0)
+                    }
+                    val responseBody=it.body()
+                    if(responseBody==null){
+                        onError("A resposta da Vi chegou vazia. Tente novamente.")
+                        return
+                    }
+                    responseBody.charStream().buffered().useLines{lines->lines.forEach{line->
+                        when{
+                            line.isEmpty()->dispatch()
+                            line.startsWith("event:")->event=line.substringAfter(':').trim()
+                            line.startsWith("data:")->{
+                                if(data.isNotEmpty())data.append('\n')
+                                data.append(line.substringAfter(':').trimStart())
+                            }
+                        }
+                    }}
+                    dispatch()
+                    if(!completed&&!call.isCanceled())onError("A resposta da Vi terminou antes de ser confirmada. Tente novamente.")
+                }
+            }
+        })
+        return network
+    }
+
     object AuthSession {
         var onUnauthorized: ((String) -> Unit)? = null
         var tokenProvider: (() -> String?)? = null
     }
 }
+
+private data class AiStreamDelta(val text:String)
+private data class AiStreamError(val status:Int,val message:String?)
 
 interface ApiService {
     @GET("account/profile") fun account(): Call<AccountProfile>

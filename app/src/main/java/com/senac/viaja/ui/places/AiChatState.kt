@@ -21,7 +21,8 @@ class AiChatState(app:Application):AndroidViewModel(app){
     var proposal:AiTurn?=null;
     var names=emptyMap<Long,String>();
     var interestNames=emptyList<String>();
-    private var call:retrofit2.Call<AiTurn>?=null;
+    private var call:okhttp3.Call?=null;
+    private val main=android.os.Handler(android.os.Looper.getMainLooper())
     private var requestGeneration=0
     private val auth=AuthRepository(app);
     private var store:ChatSessionRepository?=null
@@ -105,10 +106,15 @@ class AiChatState(app:Application):AndroidViewModel(app){
             current.messages.add(ChatMessage(text,true,time(),"sending",request.requestId));
             persist();
             notifyChanged();
-            val network=ApiClient.service.aiSend(current.id,request);
-            call=network
-            network.deliver({
-                turn->if(generation==requestGeneration){
+            val network=ApiClient.streamAiMessage(current.id,request,{delta->main.post{
+                if(generation==requestGeneration&&delta.isNotEmpty()){
+                    val index=current.messages.indexOfFirst{!it.isUser&&it.requestId==request.requestId}
+                    if(index<0)current.messages.add(ChatMessage(delta,false,time(),"streaming",request.requestId))
+                    else current.messages[index]=current.messages[index].copy(text=current.messages[index].text+delta)
+                    notifyChanged()
+                }
+            }},{turn->main.post{
+                if(generation==requestGeneration){
                     busy=false;
                     current.messages.removeAll{
                         it.requestId==request.requestId
@@ -133,17 +139,19 @@ class AiChatState(app:Application):AndroidViewModel(app){
                     notifyChanged();
                     refreshQuota()
                 }
-            },{
+            }},{message->main.post{
                 if(generation==requestGeneration){
                     busy=false;
-                    error=it;
+                    error=message;
+                    current.messages.removeAll{!it.isUser&&it.requestId==request.requestId};
                     current.messages.replaceAll{
                         m->if(m.requestId==request.requestId)m.copy(delivery="not_sent") else m
                     };
                     persist();
                     notifyChanged()
                 }
-            })
+            }});
+            call=network
         },{
             if(generation==requestGeneration){
                 busy=false;
@@ -155,6 +163,7 @@ class AiChatState(app:Application):AndroidViewModel(app){
     fun cancel(){
         requestGeneration++;
         call?.cancel();
+        session.messages.removeAll { !it.isUser&&it.delivery=="streaming" };
         session.messages.replaceAll { if(it.delivery=="sending")it.copy(delivery="not_sent") else it };
         busy=false;
         error="Espera interrompida. O servidor pode concluir o pedido; retome o mesmo texto para consultar o resultado sem duplicá-lo.";
