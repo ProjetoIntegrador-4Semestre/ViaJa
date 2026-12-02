@@ -1,45 +1,23 @@
-# Viajá
+# Viajá App Android
 
-O Viajá é um aplicativo Android para planejar viagens de lazer ou trabalho. Você pode pesquisar o que visitar em uma cidade, guardar os lugares que mais interessam e organizar as visitas no roteiro.
+O Viajá é um app Android para encontrar lugares e montar roteiros de viagem. Você pode explorar destinos como visitante. Com uma conta, pode salvar lugares, criar viagens e conversar com a Vi, a assistente do app. Ele foi utilizado como Projeto Integrador do Senac e usa a API Viajá para buscar informações e guardar os dados da conta.
 
-O app foi desenvolvido como Projeto Integrador do Senac. O app é escrito em Kotlin, com telas em XML. O catálogo, os lugares salvos e as viagens ficam na [API do Viajá](https://github.com/ProjetoIntegrador-4Semestre/viaja-api-spring).
+O que você pode fazer:
 
-## O que dá para fazer no app
+- Explorar lugares. Pesquise pelo nome, endereço ou cidade e filtre por categoria, preço máximo e nota mínima. Na tela Início, você também pode ver lugares próximos se permitir o acesso à localização aproximada.
+- Abrir a ficha de um lugar. Confira endereço, fotos, preço e avaliações, quando disponíveis. Veja o mapa, abra o Street View onde houver cobertura ou trace uma rota de carro a partir da sua localização. Com uma conta, você pode salvar lugares, dar uma nota aos lugares do catálogo e adicionar paradas a uma viagem. A API atualmente bloqueia a remoção individual de lugares salvos.
+- Montar uma viagem. Escolha o destino, as datas e o orçamento. Organize as paradas por dia, defina horários e marque as visitas concluídas.
+- Organizar notas e gastos. Use o caderno para anotar informações da viagem, registrar detalhes de cada parada e manter um checklist. Lance despesas para acompanhar quanto já gastou, quanto resta do orçamento e quais valores ainda espera receber como reembolso. Você também pode anexar comprovantes privados.
+- Pedir ajuda à Vi. Converse com a assistente ou peça uma proposta de roteiro. A resposta aparece à medida que chega. Você revisa a proposta antes de aprová-la. Se aprovada, ela pode substituir as paradas do roteiro atual.
+- Consultar e levar os dados da viagem. Veja o mapa das paradas e a previsão do tempo. O app gera um PDF com o resumo da viagem. O Premium libera um PDF mais completo, uma cópia para consulta offline e mais uso da Vi. A cópia offline guarda os dados da viagem no aparelho.
+- Gerenciar sua conta. Entre com e-mail e senha ou com o Google. No perfil, você pode editar suas preferências e excluir a conta. Se esquecer a senha, o app permite pedir um código por e-mail. A compra e o cancelamento do Premium abrem no navegador pelo Stripe em ambiente de testes.
+Como o app funciona por dentro
+As Activities controlam as telas, e os Layouts XML definem como os elementos aparecem. Os ViewModels mantêm dados como os filtros ativos e o estado de carregamento. As listas usam RecyclerView. Quando você toca em um lugar, um Intent leva seu identificador à Activity de detalhes, que usa esse ID para pedir a ficha à API.
 
-- **Explorar destinos.** Consulte as cidades do catálogo, pesquise lugares por nome, endereço ou cidade e abra a ficha de cada local para ver mais detalhes.
-- **Guardar lugares.** Salve locais de interesse para voltar a eles quando estiver planejando uma viagem.
-- **Montar um roteiro.** Crie uma viagem, adicione lugares ao roteiro e acompanhe as paradas por dia. Em cada parada, você pode definir um horário e marcar a visita como concluída.
-- **Acessar sua conta.** Cadastre-se ou entre para consultar seus lugares salvos e retomar suas viagens ao reabrir o app.
+Os repositórios fazem as chamadas à API com Retrofit e OkHttp. O Gson converte o JSON da resposta em objetos que o app consegue usar. Depois do login, o app guarda o JWT da sessão criptografado com uma chave do Android Keystore e envia o token nas chamadas que exigem uma conta.
 
-O app também tem um fluxo de assinatura Premium para testes. Ele abre o pagamento e o gerenciamento da assinatura no navegador e consulta a API para atualizar o status da conta.
+De onde vêm os dados:
 
-A Vi mostra a resposta conforme o texto chega da API. A versão completa só é confirmada no histórico depois que o servidor valida e salva o turno; uma retomada usa o mesmo identificador para não duplicar a mensagem. O perfil também permite excluir definitivamente a conta e seus dados relacionados mediante confirmação.
-
-## Como rodar no Android Studio
-
-Abra este repositório no Android Studio, instale o SDK do Android 37 e aguarde a sincronização do Gradle. O app roda em dispositivos com Android 7.0 (API 24) ou superior.
-
-Para exibir o mapa nativo, ative o Maps SDK for Android, crie uma chave restrita ao application ID `com.senac.viaja` e ao certificado de assinatura usado no build, e salve-a fora do Git em `secrets.properties`:
-
-```properties
-MAPS_API_KEY=sua-chave-android
-```
-
-A chave Android é diferente da chave de servidor usada pela API para consultar Places.
-
-Com a chave configurada, a ficha do lugar exibe o mapa nativo e oferece Street View quando houver panorama próximo às coordenadas. Se o catálogo trouxer apenas o endereço, o app pede à API as coordenadas antes de montar o mapa. Pessoas autenticadas também podem calcular uma rota a partir da localização atual e vê-la desenhada na ficha. A descoberta, a geocodificação e o cálculo da rota continuam passando pela API do Viajá; o APK não chama os serviços web do Google diretamente.
-
-Os builds de desenvolvimento e produção usam a API hospedada no Render por padrão. Para testar o app com o backend da sua máquina, siga o [README da API](https://github.com/ProjetoIntegrador-4Semestre/viaja-api-spring), deixe o servidor rodando na porta 18080 e, com o emulador iniciado, encaminhe a porta:
-
-```sh
-adb reverse tcp:18080 tcp:18080
-./gradlew :app:installDebug -PapiBaseUrl=http://127.0.0.1:18080/
-```
-
-Para apontar um build de desenvolvimento a outro ambiente, informe explicitamente `-PapiBaseUrl=https://api.exemplo/`.
-
-Somente o build de desenvolvimento aceita HTTP para viabilizar o servidor local com `adb reverse`. O build de produção recusa tráfego sem TLS e usa exclusivamente a API HTTPS configurada no projeto.
-
-Abra o app no emulador e entre com a conta de demonstração local, `rafael@email.com`, e a senha `senha123`.
-
-O [índice da documentação](docs/README.md) reúne a proposta do produto, a arquitetura e o material da entrega acadêmica.
+- Lugares. A busca com filtros usa o catálogo interno. A busca por proximidade consulta o catálogo demonstrativo ou o Google Places, conforme a configuração do servidor. Ao salvar um resultado externo ou colocá-lo no roteiro, a API cria ou reutiliza um registro interno para esse lugar.
+- Mapas e clima. O Maps SDK for Android foi utilizado para mapa e Street View. A API do Viajá consulta os serviços do Google para converter endereços em coordenadas e calcular rotas. O mapa da viagem usa Leaflet e OpenStreetMap, e a previsão vem do Open-Meteo por meio da API.
+- Conta, Vi e Premium. O servidor usa Google OAuth para login, Resend para enviar códigos de recuperação, OpenAI Responses API para gerar respostas da Vi e Stripe para verificar a assinatura. Por padrão, o app se conecta à API hospedada no Render. As integrações dependem da configuração do servidor, e o mapa do local também precisa da chave do app Android.
