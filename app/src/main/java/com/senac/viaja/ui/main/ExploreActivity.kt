@@ -23,6 +23,7 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.senac.viaja.R
 import com.senac.viaja.adapter.PlaceAdapter
+import com.senac.viaja.adapter.placeTypeLabel
 import com.senac.viaja.data.model.DiscoveryOptions
 import com.senac.viaja.ui.places.PlaceDetailsActivity
 import com.senac.viaja.ui.trips.TripFormRules
@@ -81,8 +82,8 @@ class ExploreActivity : AppCompatActivity() {
         findViewById<Chip>(R.id.exploreFilters).apply {
             isVisible = ui.options != null
             isEnabled = !ui.busy
-            val active = listOf(ui.filters.city, ui.filters.category, ui.filters.maxPrice, ui.filters.minRating)
-                .count { it != null } + if (ui.filters.sort != "name") 1 else 0
+            val active = listOf(ui.filters.city, ui.filters.category, ui.filters.maxPrice, ui.filters.minRating, ui.filters.priceLevel)
+                .count { it != null } + if (ui.filters.sort != "default") 1 else 0
             text = if (active == 0) getString(R.string.explore_filters) else getString(R.string.explore_filters_active, active)
         }
 
@@ -94,6 +95,10 @@ class ExploreActivity : AppCompatActivity() {
         }
         findViewById<TextView>(R.id.exploreStatus).text = if (ui.legacyCatalog) {
             getString(R.string.explore_legacy_status, summary)
+        } else if (ui.options?.source == "mock") {
+            getString(R.string.explore_demo_status, summary)
+        } else if (ui.options?.source == "google") {
+            getString(R.string.explore_google_status, summary)
         } else summary
 
         findViewById<MaterialButton>(R.id.exploreResultsAction).apply {
@@ -112,18 +117,28 @@ class ExploreActivity : AppCompatActivity() {
             cities.indexOfFirst { it.id == filters.city } + 1)
 
         val category = content.findViewById<Spinner>(R.id.filterCategory)
-        category.bind(listOf(getString(R.string.explore_all_categories)) + options.types,
+        category.bind(listOf(getString(R.string.explore_all_categories)) +
+            options.types.map { placeTypeLabel(listOf(it)) ?: it },
             options.types.indexOf(filters.category) + 1)
 
         val ratings = listOf(null, 3f, 4f, 4.5f)
         val rating = content.findViewById<Spinner>(R.id.filterRating)
         rating.bind(resources.getStringArray(R.array.explore_rating_choices).toList(), ratings.indexOf(filters.minRating))
 
-        val sorts = listOf("name", "rating", "price")
+        val google = options.source == "google"
+        val sorts = if (google) listOf("default", "name", "rating") else listOf("default", "rating", "price")
         val sort = content.findViewById<Spinner>(R.id.filterSort)
-        sort.bind(resources.getStringArray(R.array.explore_sort_choices).toList(), sorts.indexOf(filters.sort))
+        val sortLabels = if (google) listOf("Relevância", "Nome (nesta página)", "Avaliação (nesta página)")
+            else resources.getStringArray(R.array.explore_sort_choices).toList()
+        sort.bind(sortLabels, sorts.indexOf(filters.sort))
 
-        val price = content.findViewById<TextInputLayout>(R.id.filterPrice)
+        val priceLevels = listOf(null, "PRICE_LEVEL_INEXPENSIVE", "PRICE_LEVEL_MODERATE",
+            "PRICE_LEVEL_EXPENSIVE", "PRICE_LEVEL_VERY_EXPENSIVE")
+        val priceLevel = content.findViewById<Spinner>(R.id.filterPriceLevel)
+        content.findViewById<android.view.View>(R.id.filterPriceLevelGroup).isVisible = google
+        priceLevel.bind(listOf("Qualquer faixa", "$", "$$", "$$$", "$$$$"), priceLevels.indexOf(filters.priceLevel))
+
+        val price = content.findViewById<TextInputLayout>(R.id.filterPrice).apply { isVisible = !google }
         val priceInput = content.findViewById<TextInputEditText>(R.id.filterPriceInput)
         priceInput.keyListener = DigitsKeyListener.getInstance("0123456789,.")
         priceInput.setRawInputType(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
@@ -140,7 +155,7 @@ class ExploreActivity : AppCompatActivity() {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val rawPrice = priceInput.text.toString().trim()
             val priceInReais = if (decimalPointPrice.matches(rawPrice)) rawPrice.replace('.', ',') else rawPrice
-            val maxPrice = try {
+            val maxPrice = if (google) null else try {
                 TripFormRules.validate("Filtro", "", "", priceInReais).budgetCents
             } catch (_: IllegalArgumentException) {
                 price.error = getString(R.string.explore_price_error)
@@ -153,7 +168,8 @@ class ExploreActivity : AppCompatActivity() {
                 category = options.types.getOrNull(category.selectedItemPosition - 1),
                 maxPrice = maxPrice,
                 minRating = ratings[rating.selectedItemPosition],
-                sort = sorts[sort.selectedItemPosition]
+                sort = sorts[sort.selectedItemPosition],
+                priceLevel = if (google) priceLevels[priceLevel.selectedItemPosition] else null
             ))
         }
     }

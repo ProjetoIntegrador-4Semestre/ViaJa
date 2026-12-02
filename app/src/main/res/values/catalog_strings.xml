@@ -49,4 +49,7 @@
         <item quantity="one">%d lugar salvo</item>
         <item quantity="other">%d lugares salvos</item>
     </plurals>
+    <string name="explore_price_level">Faixa de preço</string>
+    <string name="explore_google_status">%1$s · Google Maps</string>
+    <string name="explore_demo_status">%1$s · Catálogo demonstrativo</string>
 </resources>

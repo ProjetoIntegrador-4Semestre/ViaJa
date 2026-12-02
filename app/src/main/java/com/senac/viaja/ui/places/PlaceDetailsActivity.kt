@@ -21,6 +21,7 @@ import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.gms.maps.model.PolylineOptions
 import com.senac.viaja.R
+import com.senac.viaja.adapter.placeTypeLabel
 import com.senac.viaja.data.model.MapCoordinate
 import com.senac.viaja.data.model.Place
 import com.senac.viaja.data.model.RouteResponse
@@ -110,10 +111,11 @@ class PlaceDetailsActivity : AppCompatActivity() {
                 Toast.makeText(this, message, Toast.LENGTH_LONG).show()
             })
         }
+        updateBookmarkIcon(ivBookmark)
         ivBookmark.visibility = View.VISIBLE
         btnAddToTrip.visibility = View.VISIBLE
         chipRating.visibility = if (localId == null) View.GONE else View.VISIBLE
-        ivBookmark.isEnabled = user == null
+        ivBookmark.isEnabled = user == null || localId == null
         if (user != null && localId != null) {
             savedRepository.isSaved(user.id, localId, { saved ->
                 isSaved = saved
@@ -187,6 +189,14 @@ class PlaceDetailsActivity : AppCompatActivity() {
             CatalogImages.show(findViewById(R.id.imgHero),place.photoUrl)
             chipRating.text="Avaliar"
             currentPlace = place
+            if (persistedLocalId == null && place.localId != null) {
+                persistedLocalId = place.localId
+                if (user != null) savedRepository.isSaved(user.id, place.localId, { saved ->
+                    isSaved = saved
+                    updateBookmarkIcon(ivBookmark)
+                }, {})
+            }
+            if (place.source == "google") chipRating.visibility = View.GONE
             val source = when(place.source){"mock","demo"->"catálogo demonstrativo; confirme os dados antes de viajar";"google"->"Google Places";null->"catálogo do Viajá";else->place.source}
             val hours = place.openingHours?.takeIf { it.isNotBlank() }?.let { "\n\nHorários\n$it" }.orEmpty()
             tvPlaceDescription.text = place.description.orEmpty()+hours+"\n\nFonte: "+source
@@ -199,8 +209,10 @@ class PlaceDetailsActivity : AppCompatActivity() {
             tvPlaceRating.text = place.rating?.toString() ?: "Sem avaliações"
             tvPlaceRatingCount.text = if (place.ratingCount != null) "(${place.ratingCount})" else "(0)"
             tvPlaceCity.text = place.address ?: ""
-            chipType.text = place.categories?.firstOrNull() ?: "Local"
+            chipType.text = placeTypeLabel(place.categories) ?: "Local"
             chipRating.text = "Avaliar"
+            findViewById<android.widget.TextView>(R.id.tvPriceLabel).text =
+                if (place.source == "google") "Faixa de preço do Google" else "Valor do catálogo · confira a unidade"
             tvPlacePrice.text = if (place.price != null) {
                 java.text.NumberFormat.getCurrencyInstance(java.util.Locale.forLanguageTag("pt-BR")).format(place.price / 100.0)
             } else if (!place.priceHint.isNullOrBlank()) {
@@ -218,6 +230,7 @@ class PlaceDetailsActivity : AppCompatActivity() {
         }
 
         findViewById<View>(R.id.tvPlaceName).setOnLongClickListener {
+            if (localId == null || currentPlace?.source == "google") return@setOnLongClickListener false
             if(AuthRepository(this).getUser()==null){startActivity(Intent(this,com.senac.viaja.ui.auth.LoginActivity::class.java))}
             else com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle("Avaliar este lugar")
                 .setItems(arrayOf("1 estrela","2 estrelas","3 estrelas","4 estrelas","5 estrelas")){_,index->
@@ -232,12 +245,16 @@ class PlaceDetailsActivity : AppCompatActivity() {
         chipRating.setOnClickListener {findViewById<View>(R.id.tvPlaceName).performLongClick()}
         listOf(R.id.tvAmenitiesTitle,R.id.amenitiesRow1,R.id.amenitiesRow2).forEach{findViewById<View>(it).visibility=View.GONE}
         findViewById<android.widget.TextView>(R.id.tvPriceLabel).text="Valor do catálogo · confira a unidade"
-        findViewById<android.widget.TextView>(R.id.tvPlaceRatingCount).apply{contentDescription="Segure o nome do lugar para avaliar"}
+        if (localId != null) {
+            tvPlaceRatingCount.contentDescription = "Segure o nome do lugar para avaliar"
+        }
         placeViewModel.getPlace(placeId)
     }
 
     private fun updateBookmarkIcon(ivBookmark: ImageView) {
-        ivBookmark.setImageResource(if (isSaved) R.drawable.ic_bookmark else R.drawable.ic_bookmark)
+        ivBookmark.setImageResource(R.drawable.ic_bookmark)
+        ivBookmark.alpha = if (isSaved) 1f else 0.55f
+        ivBookmark.contentDescription = if (isSaved) "Remover dos salvos" else "Salvar lugar"
         ivBookmark.isSelected = isSaved
         ivBookmark.alpha = if (isSaved) 1f else 0.5f
         ivBookmark.contentDescription = if (isSaved) "Remover dos salvos" else "Salvar lugar"

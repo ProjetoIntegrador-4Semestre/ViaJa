@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.senac.viaja.data.model.DiscoveryOptions
+import com.senac.viaja.data.model.DiscoveryPage
 import com.senac.viaja.data.model.Place
 import com.senac.viaja.data.remote.ApiClient
 import com.senac.viaja.data.remote.deliver
@@ -18,7 +19,8 @@ internal data class DiscoveryFilters(
     val category: String? = null,
     val maxPrice: Long? = null,
     val minRating: Float? = null,
-    val sort: String = "name"
+    val sort: String = "default",
+    val priceLevel: String? = null
 )
 
 internal data class DiscoveryUiState(
@@ -40,6 +42,7 @@ internal class DiscoveryState : ViewModel() {
     val current get() = checkNotNull(changes.value)
     private var initializing = false
     private var nextPage = 0
+    private var nextPageToken: String? = null
     private var failedPage = 0
 
     fun initialize() {
@@ -65,6 +68,7 @@ internal class DiscoveryState : ViewModel() {
     fun search(query: String, filters: DiscoveryFilters = current.filters) {
         if (!current.initialized || current.busy) return
         nextPage = 0
+        nextPageToken = null
         loadPage(0, current.copy(query = query.trim(), filters = filters, places = emptyList(), total = 0, hasMore = false))
     }
 
@@ -113,9 +117,19 @@ internal class DiscoveryState : ViewModel() {
             })
         } else {
             val filters = request.filters
+            val google = request.options?.source == "google"
+            val sort = if (filters.sort == "default") (if (google) "relevance" else "name") else filters.sort
             ApiClient.service.discover(
-                request.query, filters.city, filters.category, filters.maxPrice, filters.minRating, filters.sort, page
-            ).deliver({ completed(it.places, it.total, it.hasMore) }, ::failed)
+                request.query, filters.city, filters.category, filters.maxPrice, filters.minRating,
+                sort, page, if (page == 0) null else nextPageToken, filters.priceLevel
+            ).deliver({ result: DiscoveryPage ->
+                val items = result.places.map { place ->
+                    if (place.photoUrl == null) place.copy(photoUrl = ApiClient.photoUrl(place.photoName)) else place
+                }
+                nextPageToken = result.nextPageToken
+                val count = if (google) (request.places + items).distinctBy(Place::id).size.toLong() else result.total
+                completed(items, count, result.hasMore)
+            }, ::failed)
         }
     }
 }

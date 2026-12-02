@@ -135,7 +135,8 @@ interface ApiService {
     @PUT("account/profile") fun saveAccount(@Body body: ProfileWrite): Call<ProfileSession>
     @HTTP(method="DELETE",path="account/profile",hasBody=true) fun deleteAccount(@Body body: DeleteAccountWrite): Call<Void>
     @GET("discovery/options") fun discoveryOptions(): Call<DiscoveryOptions>
-    @GET("discovery/places") fun discover(@Query("q") query: String,@Query("cityId") city: Long?,@Query("type") type: String?,@Query("maxPrice") maxPrice: Long?,@Query("minRating") rating: Float?,@Query("sort") sort: String,@Query("page") page: Int): Call<DiscoveryPage>
+    @GET("discovery/places") fun discover(@Query("q") query: String,@Query("cityId") city: Long?,@Query("type") type: String?,@Query("maxPrice") maxPrice: Long?,@Query("minRating") rating: Float?,@Query("sort") sort: String,@Query("page") page: Int,
+        @Query("pageToken") pageToken: String?, @Query("priceLevel") priceLevel: String?): Call<DiscoveryPage>
     @PUT("discovery/places/{id}/rating") fun rate(@Path("id") id: String,@Body body: RatingWrite): Call<RatingResult>
     @GET("trips/{id}/map") fun tripMap(@Path("id") id: Long): Call<List<MapStop>>
     @GET("trips/{id}/weather") fun tripWeather(@Path("id") id: Long): Call<WeatherView>

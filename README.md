@@ -18,6 +18,6 @@ Os repositórios fazem as chamadas à API com Retrofit e OkHttp. O Gson converte
 
 De onde vêm os dados:
 
-- Lugares. A busca com filtros usa o catálogo interno. A busca por proximidade consulta o catálogo demonstrativo ou o Google Places, conforme a configuração do servidor. Ao salvar um resultado externo ou colocá-lo no roteiro, a API cria ou reutiliza um registro interno para esse lugar.
+- Lugares. A tela Explorar usa o Google Places quando a API tem uma chave de servidor. Sem a chave, o modo automático mostra o catálogo demonstrativo. Os filtros e o botão de carregar mais se adaptam à fonte da busca. Ao salvar um resultado externo ou colocá-lo no roteiro, a API cria ou reutiliza um registro interno para esse lugar.
 - Mapas e clima. O Maps SDK for Android foi utilizado para mapa e Street View. A API do Viajá consulta os serviços do Google para converter endereços em coordenadas e calcular rotas. O mapa da viagem usa Leaflet e OpenStreetMap, e a previsão vem do Open-Meteo por meio da API.
 - Conta, Vi e Premium. O servidor usa Google OAuth para login, Resend para enviar códigos de recuperação, OpenAI Responses API para gerar respostas da Vi e Stripe para verificar a assinatura. Por padrão, o app se conecta à API hospedada no Render. As integrações dependem da configuração do servidor, e o mapa do local também precisa da chave do app Android.

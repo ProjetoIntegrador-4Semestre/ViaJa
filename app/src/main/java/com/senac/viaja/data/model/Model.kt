@@ -69,7 +69,8 @@ data class Place(
     val state: String? = null,
     val country: String? = null,
     val photoAttribution: String? = null,
-    val photoAttributionUri: String? = null
+    val photoAttributionUri: String? = null,
+    val localId: Long? = null
 )
 
 

@@ -71,6 +71,22 @@
             android:minHeight="48dp" />
 
 
+        <LinearLayout
+            android:id="@+id/filterPriceLevelGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/explore_price_level" />
+            <Spinner
+                android:id="@+id/filterPriceLevel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/filterPrice"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
