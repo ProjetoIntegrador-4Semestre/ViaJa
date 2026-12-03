@@ -31,6 +31,8 @@ class PremiumActivity : AppCompatActivity() {
     private var notice: Int? = null
     private var checkoutOwner: Long? = null
     private var openingBrowser = false
+    private var confirmationChecks = 0
+    private val confirmationRetry = Runnable { refresh() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_Viaja_Journey)
@@ -40,7 +42,10 @@ class PremiumActivity : AppCompatActivity() {
             if (isTaskRoot) startActivity(Intent(this, ProfileActivity::class.java))
             finish()
         }
-        setPageRefresh { refresh() }
+        setPageRefresh {
+            confirmationChecks = 0
+            refresh()
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -50,10 +55,12 @@ class PremiumActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        confirmationChecks = 0
         refresh()
     }
 
     override fun onPause() {
+        window.decorView.removeCallbacks(confirmationRetry)
         request?.cancel()
         request = null
         openingBrowser = false
@@ -74,10 +81,17 @@ class PremiumActivity : AppCompatActivity() {
                     refresh()
                 } else {
                     subscription = current
-                    if (current.displayState(checkoutOpened = true) != SubscriptionState.CHECKOUT_STARTED) {
+                    if (current.premiumActive || current.status in setOf("canceled", "incomplete_expired")) {
                         checkoutOwner = null
                     }
                     render()
+                    val state = current.displayState(checkoutOpened = checkoutOwner != null)
+                    if (checkoutOwner != null && state in setOf(
+                            SubscriptionState.CHECKOUT_STARTED, SubscriptionState.CONFIRMING
+                        ) && confirmationChecks < 5) {
+                        confirmationChecks++
+                        window.decorView.postDelayed(confirmationRetry, 2000L * confirmationChecks)
+                    }
                 }
             }, { code ->
                 request = null
@@ -125,6 +139,7 @@ class PremiumActivity : AppCompatActivity() {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri.toString())))
                 openingBrowser = true
                 if (buyer != null) checkoutOwner = buyer
+                confirmationChecks = 0
                 R.string.subscription_opening_stripe
             } catch (_: ActivityNotFoundException) {
                 R.string.subscription_no_browser

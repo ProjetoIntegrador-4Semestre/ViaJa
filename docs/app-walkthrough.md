@@ -85,7 +85,7 @@ Quando encontra uma fatura paga para o preço esperado, a API registra até quan
 
 O Stripe direciona o navegador para a página `/billing/stripe/return` da API. Essa página oferece um link para `viaja://billing/return`, que o manifesto Android associa à `PremiumActivity`.
 
-Ao retomar o app ou tocar em **Atualizar status**, a tela consulta novamente `GET /billing/stripe/subscription`. Se o webhook ainda não chegou, a API pode procurar uma sessão paga no Stripe pela referência do checkout. A mesma tela mostra **Compra iniciada** enquanto o checkout pode ser retomado e **Premium ativo** quando a API confirma o acesso.
+Ao retomar o app ou tocar em **Atualizar status**, a tela consulta novamente `GET /billing/stripe/subscription`. Se o webhook ainda não chegou, a API pode procurar uma sessão paga no Stripe pela referência do checkout. A tela consulta novamente por um período curto após o retorno do navegador e também permite tocar em **Atualizar status**. Ela mostra **Compra iniciada** enquanto o checkout pode ser retomado e **Premium ativo** quando a API confirma o acesso. A API percorre as páginas de checkouts completos para recuperar uma compra paga mesmo quando ela já não aparece entre as 100 mais recentes.
 
 ### 4. Gerenciar, renovar ou cancelar
 
