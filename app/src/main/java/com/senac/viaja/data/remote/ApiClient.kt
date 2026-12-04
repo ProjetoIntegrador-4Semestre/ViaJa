@@ -73,6 +73,7 @@ object ApiClient {
                 if(!call.isCanceled())onError("Não foi possível confirmar a resposta da Vi. Confira sua conexão e tente novamente.")
             }
             override fun onResponse(call:okhttp3.Call,response:okhttp3.Response){
+                try {
                 response.use{
                     if(!it.isSuccessful){
                         onError(apiErrorMessage(it.code(),it.header("Retry-After")))
@@ -115,6 +116,9 @@ object ApiClient {
                     }}
                     dispatch()
                     if(!completed&&!call.isCanceled())onError("A resposta da Vi terminou antes de ser confirmada. Tente novamente.")
+                }
+                } catch (failure: Exception) {
+                    if (!call.isCanceled()) onError("A resposta da Vi foi interrompida. Tente novamente para recuperar a conversa.")
                 }
             }
         })

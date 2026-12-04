@@ -44,3 +44,18 @@ As alterações de providers e Google Maps desta rodada foram aplicadas e commit
 ## Histórico e próxima verificação
 
 As verificações antigas de login, catálogo e salvos continuam registradas no histórico; não comprovam regressão das alterações atuais. [Entrega dos pacotes 5–9](remaining-packages.md) separa o código entregue da fila de integração operacional. Atualizar esta matriz ao executar cada fluxo, registrando ambiente e limite da evidência.
+
+## Revisão das integrações em 27/12/2026
+
+A revisão ainda não comprova funcionamento em produção. A API `develop` recebeu a descoberta da branch `google`, preservando a correção Stripe. O modo automático de descoberta agora exige Google; ausência de chave não seleciona catálogo demonstrativo. Falhas da Vi retornam indisponibilidade, sem gerar conversa ou roteiro simulado. O Android trata exceções de leitura do streaming para liberar a conversa e permitir retentativa. A busca por cidade usa o país cadastrado, sem fixar Brasil.
+
+Problemas confirmados ainda pendentes:
+
+- Países e cidades não têm descoberta remota própria: as opções dependem de `cities.findAll()`.
+- A Vi seleciona candidatos apenas no banco da cidade da viagem; destinos novos não recebem candidatos do Google.
+- O banco padrão usa memória e `create-drop`, com seed demonstrativo. O perfil `persistent` já existe, mas a implantação precisa ter armazenamento e variáveis configurados.
+- Ordenação Google por nome ou nota ocorre dentro de cada página, sem garantir ordem global.
+- O total Google corresponde ao tamanho da página, não ao total de resultados.
+- A documentação antiga descreve fluxos e verificações superados; não deve ser usada como prova de funcionamento real.
+
+Faltam validação com credenciais reais, inspeção do app em dispositivo e revisão completa da importação, identidade geográfica e persistência. Não houve deploy nesta revisão.
