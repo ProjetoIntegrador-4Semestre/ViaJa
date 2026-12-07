@@ -63,6 +63,12 @@
                 android:text="DESTINO"
                 android:textColor="@color/vi_muted"
                 android:textSize="11sp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tripEditorDestinationSearch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="Buscar país e cidade" />
             <Spinner
                 android:id="@+id/tripEditorCity"
                 android:layout_width="match_parent"

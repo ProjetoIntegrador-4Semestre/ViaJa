@@ -49,10 +49,9 @@ class TripEditorViewModel : ViewModel() {
         notifyChanged()
         CityRepository().list({ loaded ->
             cities = loaded
-            if (loaded.isEmpty()) { fail("Nenhum destino disponível. Tente novamente mais tarde."); return@list }
             val id = tripId
             if (id == null) {
-                cityId = cities.first().id
+                cityId = cityId?.takeIf { selected -> cities.any { it.id == selected } }
                 ready = true
                 busy = false
                 notifyChanged()
@@ -75,6 +74,19 @@ class TripEditorViewModel : ViewModel() {
                 }, ::fail)
             }
         }, ::fail)
+    }
+
+    fun selectDestination(id: String) {
+        if (busy || hasStops) return
+        busy = true; error = null; notifyChanged()
+        com.senac.viaja.data.remote.ApiClient.service.importDestination(com.senac.viaja.data.model.DestinationImport(id)).enqueue(object : retrofit2.Callback<City> {
+            override fun onResponse(call: retrofit2.Call<City>, response: retrofit2.Response<City>) {
+                val city = response.body()
+                if (!response.isSuccessful || city?.id == null) { fail("Não foi possível confirmar o destino. Tente novamente."); return }
+                cities = (cities + city).distinctBy { it.id }; cityId = city.id; busy = false; notifyChanged()
+            }
+            override fun onFailure(call: retrofit2.Call<City>, failure: Throwable) { fail("Não foi possível conectar ao destino. Tente novamente.") }
+        })
     }
 
     fun save() {

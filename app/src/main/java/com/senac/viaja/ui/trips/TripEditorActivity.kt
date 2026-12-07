@@ -19,6 +19,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.senac.viaja.R
 import com.senac.viaja.data.repository.AuthRepository
+import com.senac.viaja.ui.main.chooseDestination
 import com.senac.viaja.ui.main.setPageContent
 import com.senac.viaja.ui.main.setPageRefresh
 import com.senac.viaja.ui.main.finishPageRefresh
@@ -28,6 +29,7 @@ import java.util.Locale
 class TripEditorActivity : AppCompatActivity() {
     private lateinit var model: TripEditorViewModel
     private var bound = false
+    private var destinationButton: MaterialButton? = null
     private var restored: Bundle? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,6 +46,9 @@ class TripEditorActivity : AppCompatActivity() {
         })
         model.changed.observe(this) { render() }
         model.initialize(id, user.id, user.defaultMode)
+        destinationButton = findViewById<MaterialButton>(R.id.tripEditorDestinationSearch).apply {
+            setOnClickListener { if (!model.busy && !model.hasStops) chooseDestination { model.selectDestination(it.id) } }
+        }
         findViewById<View>(R.id.tripEditorSave).setOnClickListener {
             if (AuthRepository(this).getUser()?.id != model.ownerId) { finish(); return@setOnClickListener }
             model.save()
@@ -80,9 +85,11 @@ class TripEditorActivity : AppCompatActivity() {
         if (!model.busy) finishPageRefresh()
         findViewById<View>(R.id.tripEditorFields).isVisible = model.ready
         if (model.ready && !bound) bindForm()
+        if (model.ready) bindCities()
         listOf(R.id.tripEditorName, R.id.tripEditorStart, R.id.tripEditorEnd, R.id.tripEditorBudget, R.id.tripEditorMode).forEach {
             findViewById<View>(it).isEnabled = !model.busy
         }
+        destinationButton?.isEnabled = model.ready && !model.busy && !model.hasStops
         findViewById<View>(R.id.tripEditorCity).isEnabled = !model.busy && !model.hasStops
         findViewById<MaterialButton>(R.id.tripEditorSave).apply {
             isEnabled = model.ready && !model.busy
@@ -114,14 +121,6 @@ class TripEditorActivity : AppCompatActivity() {
         listOf(R.id.tripEditorStart, R.id.tripEditorEnd).forEach { id ->
             findViewById<EditText>(id).setOnClickListener { pickDate(it as EditText) }
         }
-        findViewById<Spinner>(R.id.tripEditorCity).apply {
-            adapter = ArrayAdapter(this@TripEditorActivity, android.R.layout.simple_spinner_dropdown_item,
-                model.cities.map { listOfNotNull(it.name, it.state).joinToString(", ") })
-            setSelection(model.cities.indexOfFirst { it.id == model.cityId }.coerceAtLeast(0))
-            onItemSelectedListener = selection { position ->
-                if (!model.hasStops) model.cityId = model.cities[position].id
-            }
-        }
         findViewById<Spinner>(R.id.tripEditorMode).apply {
             adapter = ArrayAdapter(this@TripEditorActivity, android.R.layout.simple_spinner_dropdown_item, listOf("Turismo", "Trabalho"))
             setSelection(if (model.mode == "work") 1 else 0)
@@ -130,6 +129,18 @@ class TripEditorActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tripEditorCityHint).text = if (model.hasStops)
             "Destino preservado: esta viagem já tem paradas no roteiro."
         else "Escolha a cidade principal desta viagem."
+    }
+
+    private fun bindCities() {
+        findViewById<Spinner>(R.id.tripEditorCity).apply {
+            onItemSelectedListener = null
+            adapter = ArrayAdapter(this@TripEditorActivity, android.R.layout.simple_spinner_dropdown_item,
+                listOf("Selecione um destino") + model.cities.map { listOfNotNull(it.name, it.state, it.country).joinToString(", ") })
+            setSelection(model.cities.indexOfFirst { it.id == model.cityId } + 1)
+            onItemSelectedListener = selection { position ->
+                if (!model.hasStops) model.cityId = model.cities.getOrNull(position - 1)?.id
+            }
+        }
     }
 
     private fun selection(action: (Int) -> Unit) = object : AdapterView.OnItemSelectedListener {

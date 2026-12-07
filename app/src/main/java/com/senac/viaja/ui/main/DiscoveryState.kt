@@ -16,6 +16,8 @@ import retrofit2.Response
 
 internal data class DiscoveryFilters(
     val city: Long? = null,
+    val destinationId: String? = null,
+    val destinationLabel: String? = null,
     val category: String? = null,
     val maxPrice: Long? = null,
     val minRating: Float? = null,
@@ -54,7 +56,7 @@ internal class DiscoveryState : ViewModel() {
                 val options = response.body()
                 when {
                     response.isSuccessful && options != null -> startCatalog(options, legacy = false)
-                    response.code() == 404 || response.code() == 405 -> startCatalog(null, legacy = true)
+                    response.code() == 404 || response.code() == 405 -> optionsFailed("Atualize a API do Viajá para usar a descoberta de destinos.")
                     else -> optionsFailed("Não foi possível carregar o catálogo.")
                 }
             }
@@ -67,6 +69,10 @@ internal class DiscoveryState : ViewModel() {
 
     fun search(query: String, filters: DiscoveryFilters = current.filters) {
         if (!current.initialized || current.busy) return
+        if (current.options?.source == "google" && query.isBlank() && filters.destinationId == null && filters.city == null) {
+            changes.value = current.copy(error = "Escolha um destino ou digite o que deseja buscar.")
+            return
+        }
         nextPage = 0
         nextPageToken = null
         loadPage(0, current.copy(query = query.trim(), filters = filters, places = emptyList(), total = 0, hasMore = false))
@@ -76,14 +82,23 @@ internal class DiscoveryState : ViewModel() {
         if (current.hasMore && !current.busy && current.error == null) loadPage(nextPage)
     }
 
+    fun refresh() {
+        if (current.error != null) retry() else search(current.query)
+    }
+
     fun retry() {
         if (current.busy || current.error == null) return
-        if (current.initialized) loadPage(failedPage) else initialize()
+        if (current.initialized) {
+            if (current.query.isBlank() && current.filters.destinationId == null && current.filters.city == null && current.options?.source == "google") return
+            loadPage(failedPage)
+        } else initialize()
     }
 
     private fun startCatalog(options: DiscoveryOptions?, legacy: Boolean) {
         initializing = false
-        loadPage(0, current.copy(options = options, legacyCatalog = legacy, initialized = true))
+        if (options?.source == "google") {
+            changes.value = current.copy(options = options, initialized = true, busy = false)
+        } else loadPage(0, current.copy(options = options, legacyCatalog = legacy, initialized = true))
     }
 
     private fun optionsFailed(message: String) {
@@ -121,7 +136,7 @@ internal class DiscoveryState : ViewModel() {
             val sort = if (filters.sort == "default") (if (google) "relevance" else "name") else filters.sort
             ApiClient.service.discover(
                 request.query, filters.city, filters.category, filters.maxPrice, filters.minRating,
-                sort, page, if (page == 0) null else nextPageToken, filters.priceLevel
+                sort, page, if (page == 0) null else nextPageToken, filters.priceLevel, filters.destinationId
             ).deliver({ result: DiscoveryPage ->
                 val items = result.places.map { place ->
                     if (place.photoUrl == null) place.copy(photoUrl = ApiClient.photoUrl(place.photoName)) else place

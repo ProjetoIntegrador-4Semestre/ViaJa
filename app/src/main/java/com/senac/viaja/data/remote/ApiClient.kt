@@ -73,6 +73,7 @@ object ApiClient {
                 if(!call.isCanceled())onError("Não foi possível confirmar a resposta da Vi. Confira sua conexão e tente novamente.")
             }
             override fun onResponse(call:okhttp3.Call,response:okhttp3.Response){
+                var completed=false
                 try {
                 response.use{
                     if(!it.isSuccessful){
@@ -81,18 +82,18 @@ object ApiClient {
                     }
                     var event=""
                     val data=StringBuilder()
-                    var completed=false
                     fun dispatch(){
-                        if(data.isEmpty())return
+                        if(data.isEmpty() || completed || call.isCanceled())return
                         when(event){
                             "delta"->onDelta(gson.fromJson(data.toString(),AiStreamDelta::class.java).text)
                             "complete"->{
+                                val turn = gson.fromJson(data.toString(),AiTurn::class.java)
                                 completed=true
-                                onComplete(gson.fromJson(data.toString(),AiTurn::class.java))
+                                onComplete(turn)
                             }
                             "error"->{
-                                completed=true
                                 val failure=gson.fromJson(data.toString(),AiStreamError::class.java)
+                                completed=true
                                 onError(apiErrorMessage(failure.status))
                             }
                         }
@@ -118,7 +119,7 @@ object ApiClient {
                     if(!completed&&!call.isCanceled())onError("A resposta da Vi terminou antes de ser confirmada. Tente novamente.")
                 }
                 } catch (failure: Exception) {
-                    if (!call.isCanceled()) onError("A resposta da Vi foi interrompida. Tente novamente para recuperar a conversa.")
+                    if (!completed && !call.isCanceled()) onError("A resposta da Vi foi interrompida. Tente novamente para recuperar a conversa.")
                 }
             }
         })
@@ -138,9 +139,12 @@ interface ApiService {
     @GET("account/profile") fun account(): Call<AccountProfile>
     @PUT("account/profile") fun saveAccount(@Body body: ProfileWrite): Call<ProfileSession>
     @HTTP(method="DELETE",path="account/profile",hasBody=true) fun deleteAccount(@Body body: DeleteAccountWrite): Call<Void>
+    @GET("discovery/destinations/countries") fun destinationCountries(): Call<List<DestinationCountry>>
+    @GET("discovery/destinations/cities") fun destinationCities(@Query("q") query: String, @Query("country") country: String): Call<List<DestinationSuggestion>>
+    @POST("discovery/destinations/cities") fun importDestination(@Body body: DestinationImport): Call<City>
     @GET("discovery/options") fun discoveryOptions(): Call<DiscoveryOptions>
     @GET("discovery/places") fun discover(@Query("q") query: String,@Query("cityId") city: Long?,@Query("type") type: String?,@Query("maxPrice") maxPrice: Long?,@Query("minRating") rating: Float?,@Query("sort") sort: String,@Query("page") page: Int,
-        @Query("pageToken") pageToken: String?, @Query("priceLevel") priceLevel: String?): Call<DiscoveryPage>
+        @Query("pageToken") pageToken: String?, @Query("priceLevel") priceLevel: String?, @Query("destinationId") destinationId: String? = null): Call<DiscoveryPage>
     @PUT("discovery/places/{id}/rating") fun rate(@Path("id") id: String,@Body body: RatingWrite): Call<RatingResult>
     @GET("trips/{id}/map") fun tripMap(@Path("id") id: Long): Call<List<MapStop>>
     @GET("trips/{id}/weather") fun tripWeather(@Path("id") id: Long): Call<WeatherView>

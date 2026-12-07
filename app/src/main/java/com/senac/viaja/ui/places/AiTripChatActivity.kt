@@ -22,6 +22,22 @@ class AiTripChatActivity:AppCompatActivity(){
     private lateinit var state:AiChatState;
     private lateinit var input:EditText;
     private var binding=false;
+    private var choosingTrip=false
+    private val tripEditor = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { result ->
+        val id = result.data?.getLongExtra(com.senac.viaja.ui.trips.TripEditorActivity.TRIP_ID, -1) ?: -1
+        if (result.resultCode == RESULT_OK && id > 0) {
+            ApiClient.service.getTripById(id).deliver({ trip ->
+                if (!isFinishing && !isDestroyed) {
+                    val draft = state.session.draft
+                    state.create(id, trip.name, trip.mode, state.session.preferenceLevel)
+                    state.session.draft = draft.ifBlank { "Organize os dias da minha viagem." }
+                    plan()
+                }
+            }, { state.error = it; state.notifyChanged() })
+        }
+    }
+
+    private val messages = ChatMessageAdapter(emptyList())
     private lateinit var panel:LinearLayout
     override fun onCreate(saved:Bundle?){
         setTheme(R.style.Theme_Viaja_Vi);
@@ -54,7 +70,7 @@ class AiTripChatActivity:AppCompatActivity(){
             if(!binding){
                 state.session.draft=it.toString();
                 state.persist();
-                findViewById<View>(R.id.btnAiSend).isEnabled=it?.isNotBlank()==true
+                findViewById<View>(R.id.btnAiSend).isEnabled=state.busy || it?.isNotBlank()==true
             }
         }
         findViewById<View>(R.id.viBack).setOnClickListener{
@@ -113,8 +129,10 @@ class AiTripChatActivity:AppCompatActivity(){
         if(list.layoutManager==null)list.layoutManager=LinearLayoutManager(this).apply{
             stackFromEnd=true
         };
-        list.adapter=ChatMessageAdapter(state.session.messages);
-        if(state.session.messages.isNotEmpty())list.scrollToPosition(state.session.messages.lastIndex)
+        val follow = !list.canScrollVertically(1)
+        if (list.adapter == null) list.adapter = messages
+        messages.submitMessages(state.session.messages)
+        if(follow && state.session.messages.isNotEmpty())list.scrollToPosition(state.session.messages.lastIndex)
         val quota=state.quota;
         findViewById<TextView>(R.id.viServiceStatus).text=state.error?:if(state.busy)"A Vi está preparando a resposta…" else if(quota?.available==true)"${quota.remaining} gerações · renovação ${quota.renewsAt.take(10)} · ${quota.dailyRemaining} mensagens restantes hoje" else "A assistente está temporariamente indisponível. Seu rascunho foi preservado."
         findViewById<com.google.android.material.button.MaterialButton>(R.id.btnAiSend).apply{
@@ -123,7 +141,15 @@ class AiTripChatActivity:AppCompatActivity(){
             contentDescription=if(state.busy)"Interromper espera" else "Enviar mensagem"
         };
         findViewById<TextView>(R.id.viPrivacy).text="Contexto da viagem e interesses são enviados ao serviço de IA ao enviar uma mensagem."
+        findViewById<View>(R.id.viSuggestions).isVisible = !state.busy && state.session.messages.none { it.isUser }
         panel.removeAllViews();
+        if (state.error != null && !state.busy && state.session.pending != null) panel.press("Tentar novamente") {
+            state.session.pending?.let { pending ->
+                state.session.draft = pending.text
+                state.send(pending.kind, pending.days)
+            }
+        }
+
         state.proposal?.let{
             turn->panel.words(if(turn.applied)"Proposta aplicada ao roteiro." else "Proposta: ${turn.stops.size} paradas para revisar");
             if(!turn.applied)panel.press("Revisar proposta"){
@@ -138,7 +164,7 @@ class AiTripChatActivity:AppCompatActivity(){
     }
     private fun plan(){
         val id=state.session.tripId?:run{
-            MaterialAlertDialogBuilder(this).setMessage("Abra a Vi a partir de uma viagem para gerar um roteiro.").setPositiveButton("Entendi",null).show();
+            choosePlanTrip()
             return
         };
         ApiClient.service.getTripById(id).deliver({
@@ -163,6 +189,28 @@ class AiTripChatActivity:AppCompatActivity(){
             state.notifyChanged()
         })
     }
+    private fun choosePlanTrip() {
+        if (state.busy || choosingTrip) return
+        choosingTrip = true
+        com.senac.viaja.data.repository.TripRepository().list({ trips ->
+            choosingTrip = false
+            if (!isFinishing && !isDestroyed) {
+                val available = trips.filter { it.id?.toLongOrNull() != null }
+                MaterialAlertDialogBuilder(this).setTitle("Qual viagem vamos planejar?")
+                    .setItems(available.map { it.name.orEmpty() }.toTypedArray()) { _, index ->
+                        val trip = available[index]
+                        val draft = state.session.draft
+                        state.create(trip.id!!.toLong(), trip.name.orEmpty(), trip.mode ?: "tourism", state.session.preferenceLevel)
+                        state.session.draft = draft.ifBlank { "Organize os dias da minha viagem." }
+                        plan()
+                    }
+                    .setPositiveButton("Criar viagem") { _, _ ->
+                        tripEditor.launch(android.content.Intent(this, com.senac.viaja.ui.trips.TripEditorActivity::class.java))
+                    }.setNegativeButton("Cancelar", null).show()
+            }
+        }, { choosingTrip = false; state.error = it; state.notifyChanged() })
+    }
+
     private fun menu(anchor:View){
         if(state.busy)return;
         PopupMenu(this,anchor).apply{

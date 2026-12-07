@@ -3,6 +3,7 @@ import retrofit2.*
 internal fun <T> Call<T>.deliver(success: (T)->Unit,error: (String)->Unit){
     enqueue(object: Callback<T>{
         override fun onResponse(call: Call<T>,response: Response<T>){
+            if(call.isCanceled)return
             val value=response.body();
             if(response.isSuccessful&&value!=null)success(value)else error(apiErrorMessage(response.code(),response.headers()["Retry-After"]))
         }

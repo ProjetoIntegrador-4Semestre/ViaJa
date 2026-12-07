@@ -37,7 +37,7 @@ class ExploreActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setPageContent(R.layout.activity_explore, getString(R.string.explore_title), PageTab.EXPLORE, topLevel = true)
-        setPageRefresh { state.retry() }
+        setPageRefresh { state.refresh() }
 
         state = ViewModelProvider(this)[DiscoveryState::class.java]
         query = findViewById(R.id.exploreQuery)
@@ -62,6 +62,11 @@ class ExploreActivity : AppCompatActivity() {
         }
         results.adapter = adapter
 
+        findViewById<MaterialButton>(R.id.exploreDestination).setOnClickListener {
+            chooseDestination { destination ->
+                submitSearch(state.current.filters.copy(city = null, destinationId = destination.id, destinationLabel = destination.label))
+            }
+        }
         state.ui.observe(this, ::render)
         state.initialize()
     }
@@ -76,6 +81,10 @@ class ExploreActivity : AppCompatActivity() {
 
     private fun render(ui: DiscoveryUiState) {
         if (!ui.busy) finishPageRefresh()
+        findViewById<MaterialButton>(R.id.exploreDestination).apply {
+            text = ui.filters.destinationLabel ?: "Escolher país e cidade"
+            isEnabled = !ui.busy
+        }
         adapter.submitList(ui.places.takeIf { it.isNotEmpty() })
         findViewById<LinearProgressIndicator>(R.id.exploreProgress).isVisible = ui.busy
         findViewById<Chip>(R.id.exploreSearch).isEnabled = ui.initialized && !ui.busy
@@ -90,6 +99,7 @@ class ExploreActivity : AppCompatActivity() {
         val summary = when {
             ui.error != null -> ui.error
             ui.busy -> getString(R.string.explore_loading)
+            ui.places.isEmpty() && ui.query.isBlank() && ui.filters.destinationId == null -> "Escolha primeiro o país e a cidade que quer explorar."
             ui.places.isEmpty() -> getString(R.string.explore_empty)
             else -> resources.getQuantityString(R.plurals.explore_result_count, if (ui.total == 1L) 1 else 2, ui.total)
         }
@@ -102,9 +112,9 @@ class ExploreActivity : AppCompatActivity() {
         } else summary
 
         findViewById<MaterialButton>(R.id.exploreResultsAction).apply {
-            isVisible = !ui.busy && ui.hasMore && ui.error == null
-            setText(R.string.explore_more)
-            setOnClickListener { state.loadMore() }
+            isVisible = !ui.busy && (ui.hasMore || ui.error != null)
+            text = if (ui.error != null) "Tentar novamente" else getString(R.string.explore_more)
+            setOnClickListener { if (ui.error != null) state.retry() else state.loadMore() }
         }
     }
 
@@ -116,6 +126,8 @@ class ExploreActivity : AppCompatActivity() {
         city.bind(listOf(getString(R.string.explore_all_cities)) + cities.map { it.name.orEmpty() },
             cities.indexOfFirst { it.id == filters.city } + 1)
 
+        city.isVisible = options.source != "google"
+
         val category = content.findViewById<Spinner>(R.id.filterCategory)
         category.bind(listOf(getString(R.string.explore_all_categories)) +
             options.types.map { placeTypeLabel(listOf(it)) ?: it },
@@ -126,17 +138,17 @@ class ExploreActivity : AppCompatActivity() {
         rating.bind(resources.getStringArray(R.array.explore_rating_choices).toList(), ratings.indexOf(filters.minRating))
 
         val google = options.source == "google"
-        val sorts = if (google) listOf("default", "name", "rating") else listOf("default", "rating", "price")
+        val sorts = if (google) listOf("default") else listOf("default", "rating", "price")
         val sort = content.findViewById<Spinner>(R.id.filterSort)
-        val sortLabels = if (google) listOf("Relevância", "Nome (nesta página)", "Avaliação (nesta página)")
+        val sortLabels = if (google) listOf("Relevância")
             else resources.getStringArray(R.array.explore_sort_choices).toList()
         sort.bind(sortLabels, sorts.indexOf(filters.sort))
 
-        val priceLevels = listOf(null, "PRICE_LEVEL_INEXPENSIVE", "PRICE_LEVEL_MODERATE",
+        val priceLevels = listOf(null, "PRICE_LEVEL_FREE", "PRICE_LEVEL_INEXPENSIVE", "PRICE_LEVEL_MODERATE",
             "PRICE_LEVEL_EXPENSIVE", "PRICE_LEVEL_VERY_EXPENSIVE")
         val priceLevel = content.findViewById<Spinner>(R.id.filterPriceLevel)
         content.findViewById<android.view.View>(R.id.filterPriceLevelGroup).isVisible = google
-        priceLevel.bind(listOf("Qualquer faixa", "$", "$$", "$$$", "$$$$"), priceLevels.indexOf(filters.priceLevel))
+        priceLevel.bind(listOf("Qualquer faixa", "Grátis", "$", "$$", "$$$", "$$$$"), priceLevels.indexOf(filters.priceLevel))
 
         val price = content.findViewById<TextInputLayout>(R.id.filterPrice).apply { isVisible = !google }
         val priceInput = content.findViewById<TextInputEditText>(R.id.filterPriceInput)
@@ -148,7 +160,7 @@ class ExploreActivity : AppCompatActivity() {
             .setTitle(R.string.explore_filters)
             .setView(content)
             .setNegativeButton(android.R.string.cancel, null)
-            .setNeutralButton(R.string.explore_clear_filters) { _, _ -> submitSearch(DiscoveryFilters()) }
+            .setNeutralButton(R.string.explore_clear_filters) { _, _ -> submitSearch(DiscoveryFilters(destinationId = filters.destinationId, destinationLabel = filters.destinationLabel)) }
             .setPositiveButton(R.string.explore_apply_filters, null)
             .show()
 
@@ -164,7 +176,9 @@ class ExploreActivity : AppCompatActivity() {
             }
             dialog.dismiss()
             submitSearch(DiscoveryFilters(
-                city = cities.getOrNull(city.selectedItemPosition - 1)?.id,
+                city = if (google) null else cities.getOrNull(city.selectedItemPosition - 1)?.id,
+                destinationId = filters.destinationId,
+                destinationLabel = filters.destinationLabel,
                 category = options.types.getOrNull(category.selectedItemPosition - 1),
                 maxPrice = maxPrice,
                 minRating = ratings[rating.selectedItemPosition],

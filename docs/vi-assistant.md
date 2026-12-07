@@ -24,11 +24,11 @@ A direção floresta/marfim/sálvia agora é compartilhada com as demais jornada
 
 Sessão tem UUID, título, vínculo imutável opcional à viagem e mensagens remotas por proprietário. O Android mantém rascunho, modo/ritmo e histórico local separados por conta, fora do backup. Nova conversa, retomada, consulta de histórico e exclusão remota estão implementadas; a lista local só é removida após confirmação do servidor. Visitante não recebe acesso a chamadas privadas.
 
-Entrar pela viagem vincula o ID, não apenas o nome. Modo/ritmo da conversa não alteram silenciosamente o cadastro da viagem. O servidor monta contexto com viagem própria, orçamento, roteiro atual, interesses e até 100 lugares da cidade, incluindo fonte. Usa as últimas oito interações como contexto limitado. O catálogo seed é demonstrativo, não comprova preços ou disponibilidade reais.
+Entrar pela viagem vincula o ID, não apenas o nome. Modo/ritmo da conversa não alteram silenciosamente o cadastro da viagem. O servidor monta contexto com viagem própria, orçamento, roteiro atual, interesses e até 100 lugares da cidade, incluindo fonte. Usa as últimas oito interações como contexto limitado. Para planejar, a API consulta atrações Google do destino e importa até 20 candidatos, além dos lugares Google já persistidos na cidade. Ausência de candidatos ou falha do provedor é informada sem plano simulado.
 
 ## Integração e ações
 
-Android → API Viajá → OpenAI Responses, com saída JSON estruturada e `store=false`. Chave/modelo são obrigatórios no servidor. Sem configuração, a API retorna indisponibilidade; não há respostas fixas fingindo execução.
+Android → API Viajá → Gemini nativo para modelos `gemini-`, ou OpenAI Responses com `store=false`, com saída JSON estruturada. Chave/modelo são obrigatórios no servidor. Sem configuração, a API retorna indisponibilidade; não há respostas fixas fingindo execução.
 
 Mensagem livre responde em texto. “Gerar/revisar roteiro” produz proposta com IDs de lugares, dias, ordem, horário opcional e notas; o servidor valida estrutura, propriedade e catálogo. Viagem sem datas exige duração explícita; proposta aceita de 1 a 30 dias e até 150 paradas, sem repetição do mesmo lugar pela chave composta atual. Horários propostos são sugestões, não confirmação de funcionamento.
 
@@ -44,6 +44,8 @@ Solicitações são salvas com UUID e conteúdo; reutilizar chave para conteúdo
 
 ## Limites e evidência
 
-Implementados em código: sessões remotas, provedor, quota, retentativa, propostas e aplicação. Ainda opcionais: streaming de tokens, voz, anexos, comparação visual de lugares e ferramentas de escrita para notas/despesas. Clima/transporte/hotel não entram como fatos presumidos no texto do modelo.
+Implementados em código: sessões remotas, provedor, quota, retentativa, propostas e aplicação. Streaming SSE está implementado. Ainda opcionais: voz, anexos, comparação visual de lugares e ferramentas de escrita para notas/despesas. Clima/transporte/hotel não entram como fatos presumidos no texto do modelo.
 
-Testes da API com gateway substituto verificam geração, quota, repetição, falha sem consumo, aplicação, conflito e isolamento. Os 30 testes Kotlin e o compile/link AAPT2 passaram no conjunto do app. Não houve chamada real ao modelo, deploy, montagem de APK ou validação visual em dispositivo. A API original depende de aplicação do [patch cumulativo](../backend-patches/README.md).
+Testes da API com gateway substituto verificam geração, quota, repetição, falha sem consumo, aplicação, conflito e isolamento. A revisão atual passou 42 testes da API e 40 do Android, além da montagem do APK. O novo fluxo integrado cobre a importação dos candidatos e a aplicação idempotente. Não houve confirmação de chamada real ao modelo, deploy ou validação visual em dispositivo.
+
+Ao pedir um roteiro em conversa livre, o app permite escolher uma viagem existente ou criar uma pelo editor, incluindo a busca remota do destino. A proposta permanece sujeita à revisão e aprovação explícita.

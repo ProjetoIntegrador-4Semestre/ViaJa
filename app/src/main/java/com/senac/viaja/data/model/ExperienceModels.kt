@@ -23,3 +23,7 @@ data class ResetWrite(val token: String,val password: String)
 data class GoogleStart(val authorizationUrl: String,val pollToken: String)
 data class GooglePoll(val pollToken: String)
 data class GoogleSession(val token: String,val user: ViajaUser)
+
+data class DestinationCountry(val code: String, val name: String)
+data class DestinationSuggestion(val id: String, val label: String)
+data class DestinationImport(val id: String)

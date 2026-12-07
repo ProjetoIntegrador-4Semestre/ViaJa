@@ -8,9 +8,9 @@ Revisão: 25/11/2026. Esta descrição inclui o código Android, a API Spring no
 | --- | --- |
 | Android | Kotlin/XML, Activities/Intents, ViewModels/LiveData, repositórios, Retrofit/Gson e RecyclerView; componentes Material e tokens visuais compartilhados |
 | API | Java/Spring Boot/JPA; controllers/repositories e gateways específicos para provedores |
-| Banco | H2; padrão de demonstração em memória/create-drop; perfil optativo `persistent` em arquivo/update, sem seed automático |
+| Banco | H2 em arquivo/update por padrão, sem seed automático; URL externa configurável |
 | Sessão | JWT identifica e-mail e versão de sessão; segredo obrigatório no servidor; token Android criptografado com AES/GCM no Keystore |
-| Provedores | Provider configurável de lugares; Google Places, Routes e Geocoding pelo servidor; OpenAI Responses, Google OIDC, Resend, Open-Meteo e Stripe nas integrações correspondentes |
+| Provedores | Provider configurável de lugares; Google Places, Routes e Geocoding pelo servidor; Gemini nativo ou OpenAI Responses, Google OIDC, Resend, Open-Meteo e Stripe nas integrações correspondentes |
 | Mapa | Maps SDK e Street View nativos na ficha do lugar; Routes desenha o trajeto desde a localização atual e Geocoding resolve fichas sem coordenadas; Leaflet/OSM em WebView restrita para recursos de viagem; navegação externa por Intent |
 | Offline | JSON schema 1, AtomicFile em armazenamento privado separado por conta; somente leitura, excluído do backup |
 | PDF/recibos | PdfDocument + seletor de destino; comprovantes autenticados no banco e cache privado via FileProvider |
@@ -19,7 +19,7 @@ Activity → ViewModel/repositório → Retrofit → API própria → banco/gate
 
 ## Contratos
 
-Sem prefixo `/api`. Os contratos novos abaixo exigem o [patch cumulativo](../backend-patches/README.md).
+Sem prefixo `/api`. Os contratos abaixo estão integrados à API local.
 
 | Área | Rotas principais |
 | --- | --- |
@@ -28,6 +28,7 @@ Sem prefixo `/api`. Os contratos novos abaixo exigem o [patch cumulativo](../bac
 | Google | `POST /auth/google/start`, `GET /auth/google/callback`, `POST /auth/google/result` |
 | Perfil | `GET/PUT /account/profile`; gravação devolve perfil seguro e JWT renovado |
 | Descoberta | `GET /discovery/options`, `/discovery/places`; `PUT /discovery/places/{id}/rating` |
+| Destinos | `GET /discovery/destinations/countries`, `GET /discovery/destinations/cities?q=...&country=...`, `POST /discovery/destinations/cities` com `{id}` autenticado |
 | Catálogo legado | `GET /cities`, `/places/search`, `/places/{id}`; formatos HAL/lista preservados |
 | Google Maps | `GET /places/nearby`, `/places/photos`; `POST /maps/routes`; `GET /maps/geocode`, `/maps/reverse-geocode` |
 | Viagens e salvos | `/trips`, `/trips/user/{userId}`, `/users/{userId}/saved-locals` |
@@ -65,4 +66,6 @@ Configuração e aplicação: [backend-patches/README.md](../backend-patches/REA
 adb reverse tcp:18080 tcp:18080
 ```
 
-A API padrão ainda usa H2 em memória, seed demonstrativo e provider `mock`. O provider Google exige `GOOGLE_MAPS_SERVER_API_KEY` e `VIAJA_LOCALS_PROVIDER=google`; o app lê sua chave Android separada de `secrets.properties`. O perfil persistente requer URL/credenciais e volume durável; `ddl-auto=update` não substitui revisão de migração/backup de um banco existente. Nenhuma implantação foi alterada nesta rodada. Versões/dependências estão nos arquivos Gradle/pom; o modelo de IA é configuração obrigatória, sem versão presumida.
+A API padrão usa H2 em arquivo, seed desativado e descoberta Google. `VIAJA_DATABASE_URL` deve apontar para armazenamento durável na hospedagem, inclusive no perfil `stripe-sandbox`. O provider Google exige `GOOGLE_MAPS_SERVER_API_KEY` e `VIAJA_LOCALS_PROVIDER=google`; o app lê sua chave Android separada de `secrets.properties`. O perfil persistente requer URL/credenciais e volume durável; `ddl-auto=update` não substitui revisão de migração/backup de um banco existente. Nenhuma implantação foi alterada nesta rodada. Versões/dependências estão nos arquivos Gradle/pom; o modelo de IA é configuração obrigatória, sem versão presumida.
+
+Cidades importadas guardam o ID Google e uma identidade normalizada por país, estado e nome. Lugares importados recebem vínculo com a cidade; latitude/longitude usam sete casas decimais. A busca aceita `destinationId` sem exigir persistir a cidade para visitantes. O Google fornece paginação por token, sem total conhecido (`total=-1`), e ordenação por relevância.

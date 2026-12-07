@@ -4,7 +4,7 @@ O Viajá é um app Android para encontrar lugares e montar roteiros de viagem. V
 
 O que você pode fazer:
 
-- Explorar lugares. Pesquise pelo nome, endereço ou cidade e filtre por categoria, preço máximo e nota mínima. Na tela Início, você também pode ver lugares próximos se permitir o acesso à localização aproximada.
+- Explorar lugares. Escolha país e cidade, pesquise lugares e filtre por categoria, faixa de preço e nota mínima. Na tela Início, você também pode ver lugares próximos se permitir o acesso à localização aproximada.
 - Abrir a ficha de um lugar. Confira endereço, fotos, preço e avaliações, quando disponíveis. Veja o mapa, abra o Street View onde houver cobertura ou trace uma rota de carro a partir da sua localização. Com uma conta, você pode salvar lugares, dar uma nota aos lugares do catálogo e adicionar paradas a uma viagem. A API atualmente bloqueia a remoção individual de lugares salvos.
 - Montar uma viagem. Escolha o destino, as datas e o orçamento. Organize as paradas por dia, defina horários e marque as visitas concluídas.
 - Organizar notas e gastos. Use o caderno para anotar informações da viagem, registrar detalhes de cada parada e manter um checklist. Lance despesas para acompanhar quanto já gastou, quanto resta do orçamento e quais valores ainda espera receber como reembolso. Você também pode anexar comprovantes privados.
@@ -18,6 +18,6 @@ Os repositórios fazem as chamadas à API com Retrofit e OkHttp. O Gson converte
 
 De onde vêm os dados:
 
-- Lugares. A tela Explorar usa o Google Places quando a API tem uma chave de servidor. Sem a chave, o modo automático mostra o catálogo demonstrativo. Os filtros e o botão de carregar mais se adaptam à fonte da busca. Ao salvar um resultado externo ou colocá-lo no roteiro, a API cria ou reutiliza um registro interno para esse lugar.
+- Lugares. A tela Explorar consulta cidades e lugares no Google Places pela API. Sem configuração ou em caso de falha, mostra o erro e permite tentar novamente; não substitui resultados por demonstrações. Os filtros e o botão de carregar mais se adaptam à fonte da busca. Ao salvar um resultado externo ou colocá-lo no roteiro, a API cria ou reutiliza um registro interno para esse lugar.
 - Mapas e clima. O Maps SDK for Android foi utilizado para mapa e Street View. A API do Viajá consulta os serviços do Google para converter endereços em coordenadas e calcular rotas. O mapa da viagem usa Leaflet e OpenStreetMap, e a previsão vem do Open-Meteo por meio da API.
-- Conta, Vi e Premium. O servidor usa Google OAuth para login, Resend para enviar códigos de recuperação, OpenAI Responses API para gerar respostas da Vi e Stripe para verificar a assinatura. Por padrão, o app se conecta à API hospedada no Render. As integrações dependem da configuração do servidor, e o mapa do local também precisa da chave do app Android.
+- Conta, Vi e Premium. O servidor usa Google OAuth para login, Resend para enviar códigos de recuperação, Gemini nativo ou OpenAI Responses, conforme o modelo configurado, para gerar respostas da Vi e Stripe para verificar a assinatura. Por padrão, o app se conecta à API hospedada no Render. As integrações dependem da configuração do servidor, e o mapa do local também precisa da chave do app Android.

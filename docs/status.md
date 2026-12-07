@@ -49,13 +49,14 @@ As verificações antigas de login, catálogo e salvos continuam registradas no 
 
 A revisão ainda não comprova funcionamento em produção. A API `develop` recebeu a descoberta da branch `google`, preservando a correção Stripe. O modo automático de descoberta agora exige Google; ausência de chave não seleciona catálogo demonstrativo. Falhas da Vi retornam indisponibilidade, sem gerar conversa ou roteiro simulado. O Android trata exceções de leitura do streaming para liberar a conversa e permitir retentativa. A busca por cidade usa o país cadastrado, sem fixar Brasil.
 
-Problemas confirmados ainda pendentes:
+Implementações concluídas nesta revisão:
 
-- Países e cidades não têm descoberta remota própria: as opções dependem de `cities.findAll()`.
-- A Vi seleciona candidatos apenas no banco da cidade da viagem; destinos novos não recebem candidatos do Google.
-- O banco padrão usa memória e `create-drop`, com seed demonstrativo. O perfil `persistent` já existe, mas a implantação precisa ter armazenamento e variáveis configurados.
-- Ordenação Google por nome ou nota ocorre dentro de cada página, sem garantir ordem global.
-- O total Google corresponde ao tamanho da página, não ao total de resultados.
-- A documentação antiga descreve fluxos e verificações superados; não deve ser usada como prova de funcionamento real.
+- Países e busca remota de cidades precedem os lugares; o destino também pode ser importado pelo editor de viagens.
+- Filtros Google preservam destino e paginação; somente relevância é oferecida, sem simular ordenação global por página. A UI mostra a quantidade carregada, pois o total não é fornecido pelo Google.
+- Importação vincula lugares à cidade, preserva coordenadas com sete casas decimais e comporta referências de fotos longas.
+- Banco padrão em arquivo, com seed desativado inclusive no carregador de cidades. Dados demonstrativos já existentes não são removidos automaticamente.
+- A Vi busca candidatos reais do Google para o destino, permite escolher ou criar uma viagem, revisar a proposta e aplicá-la. O chat mantém seu adaptador, permite cancelar e repetir falhas, e preserva respostas completas quando a conexão fecha.
 
-Faltam validação com credenciais reais, inspeção do app em dispositivo e revisão completa da importação, identidade geográfica e persistência. Não houve deploy nesta revisão.
+Validação local: 42 testes da API e 40 do Android passaram, sem falhas; `assembleDebug` gerou o APK. O novo teste integrado cobre banco vazio sem seed, importação repetida de cidade, precisão das coordenadas, candidatos da Vi e aplicação idempotente. Google e IA usam dublês somente nos testes: isso não comprova chamadas reais aos provedores.
+
+A tentativa de consultar a API do Render expirou. Não havia dispositivo conectado ao adb. Chamadas reais Google/Gemini, validação visual no dispositivo e persistência no volume do Render continuam sem comprovação. Nenhum deploy foi realizado.

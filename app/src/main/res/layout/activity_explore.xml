@@ -43,6 +43,13 @@
             android:textColor="#CDEEF3"
             android:textSize="14sp" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/exploreDestination"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="Escolher país e cidade" />
+
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/exploreSearchField"
             style="@style/Widget.Material3.TextInputLayout.FilledBox"
