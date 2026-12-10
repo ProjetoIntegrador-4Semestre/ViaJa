@@ -34,6 +34,12 @@ class ExploreActivity : AppCompatActivity() {
     private lateinit var results: RecyclerView
     private lateinit var adapter: PlaceAdapter
 
+    private lateinit var mapView: com.google.android.gms.maps.MapView
+    private var map: com.google.android.gms.maps.GoogleMap? = null
+    private var mapVisible = false
+    private var mappedPlaces = emptyList<com.senac.viaja.data.model.Place>()
+    private var mappedFilters: DiscoveryFilters? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setPageContent(R.layout.activity_explore, getString(R.string.explore_title), PageTab.EXPLORE, topLevel = true)
@@ -64,9 +70,10 @@ class ExploreActivity : AppCompatActivity() {
 
         findViewById<MaterialButton>(R.id.exploreDestination).setOnClickListener {
             chooseDestination { destination ->
-                submitSearch(state.current.filters.copy(city = null, destinationId = destination.id, destinationLabel = destination.label))
+                submitSearch(state.current.filters.copy(area = null, city = null, destinationId = destination.id, destinationLabel = destination.label))
             }
         }
+        setupMap(savedInstanceState)
         state.ui.observe(this, ::render)
         state.initialize()
     }
@@ -82,10 +89,13 @@ class ExploreActivity : AppCompatActivity() {
     private fun render(ui: DiscoveryUiState) {
         if (!ui.busy) finishPageRefresh()
         findViewById<MaterialButton>(R.id.exploreDestination).apply {
-            text = ui.filters.destinationLabel ?: "Escolher país e cidade"
+            text = if (ui.filters.area != null) "Área do mapa · trocar destino" else ui.filters.destinationLabel ?: "Escolher destino"
             isEnabled = !ui.busy
         }
-        adapter.submitList(ui.places.takeIf { it.isNotEmpty() })
+        adapter.submitList(ui.places)
+        renderMap(ui)
+        renderActiveFilters(ui)
+        findViewById<Chip>(R.id.exploreMapToggle).isVisible = ui.options?.source == "google"
         findViewById<LinearProgressIndicator>(R.id.exploreProgress).isVisible = ui.busy
         findViewById<Chip>(R.id.exploreSearch).isEnabled = ui.initialized && !ui.busy
         findViewById<Chip>(R.id.exploreFilters).apply {
@@ -98,8 +108,9 @@ class ExploreActivity : AppCompatActivity() {
 
         val summary = when {
             ui.error != null -> ui.error
+            ui.busy && ui.options == null -> "Conectando ao catálogo… O primeiro acesso pode levar até 3 minutos."
             ui.busy -> getString(R.string.explore_loading)
-            ui.places.isEmpty() && ui.query.isBlank() && ui.filters.destinationId == null -> "Escolha primeiro o país e a cidade que quer explorar."
+            ui.places.isEmpty() && ui.query.isBlank() && ui.filters.destinationId == null && ui.filters.area == null -> "Escolha uma cidade ou busque um lugar para começar."
             ui.places.isEmpty() -> getString(R.string.explore_empty)
             else -> resources.getQuantityString(R.plurals.explore_result_count, if (ui.total == 1L) 1 else 2, ui.total)
         }
@@ -118,6 +129,129 @@ class ExploreActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupMap(saved: Bundle?) {
+        mapVisible = saved?.getBoolean("explore_map_visible") ?: false
+        mapView = findViewById(R.id.exploreMap)
+        mapView.onCreate(saved?.getBundle("explore_map_state"))
+        val toggle = findViewById<Chip>(R.id.exploreMapToggle)
+        fun showMap(visible: Boolean) {
+            mapVisible = visible
+            findViewById<androidx.swiperefreshlayout.widget.SwipeRefreshLayout>(R.id.pageRefresh).isEnabled = !visible
+            results.isVisible = !visible
+            findViewById<android.view.View>(R.id.exploreMapContainer).isVisible = visible
+            toggle.text = if (visible) "Lista" else "Mapa"
+        }
+        toggle.isChecked = mapVisible
+        showMap(mapVisible)
+        toggle.setOnCheckedChangeListener { _, checked -> showMap(checked) }
+        mapView.getMapAsync { ready ->
+            map = ready
+            ready.uiSettings.isMapToolbarEnabled = false
+            ready.uiSettings.isZoomControlsEnabled = true
+            ready.moveCamera(com.google.android.gms.maps.CameraUpdateFactory.newLatLngZoom(
+                com.google.android.gms.maps.model.LatLng(-14.2, -51.9), 3f))
+            ready.setOnCameraMoveStartedListener { reason ->
+                if (reason != com.google.android.gms.maps.GoogleMap.OnCameraMoveStartedListener.REASON_DEVELOPER_ANIMATION) {
+                    findViewById<android.view.View>(R.id.exploreSearchArea).isVisible = true
+                }
+            }
+            ready.setOnMarkerClickListener { marker ->
+                val place = marker.tag as? com.senac.viaja.data.model.Place
+                if (place != null) findViewById<MaterialButton>(R.id.exploreMapPlace).apply {
+                    text = listOfNotNull(place.name, place.rating?.let { "★ $it" }, "Ver detalhes →").joinToString("\n")
+                    isVisible = true
+                    setOnClickListener {
+                        startActivity(Intent(this@ExploreActivity, PlaceDetailsActivity::class.java)
+                            .putExtra("place_id", place.id).putExtra(PAGE_TAB_EXTRA, R.id.nav_explore))
+                    }
+                }
+                true
+            }
+            ready.setOnMapClickListener { findViewById<android.view.View>(R.id.exploreMapPlace).isVisible = false }
+            renderMap(state.current)
+        }
+        findViewById<MaterialButton>(R.id.exploreSearchArea).setOnClickListener {
+            val bounds = map?.projection?.visibleRegion?.latLngBounds ?: return@setOnClickListener
+            if (!state.current.busy) {
+                submitSearch(state.current.filters.copy(area = DiscoveryArea(bounds.southwest.latitude,
+                    bounds.southwest.longitude, bounds.northeast.latitude, bounds.northeast.longitude)))
+                it.isVisible = false
+            }
+        }
+    }
+
+    private fun renderMap(ui: DiscoveryUiState) {
+        findViewById<MaterialButton>(R.id.exploreSearchArea).isEnabled = !ui.busy && ui.initialized
+        val ready = map ?: return
+        if (mappedPlaces == ui.places && mappedFilters == ui.filters) return
+        val fit = mappedFilters != ui.filters || mappedPlaces.isEmpty()
+        mappedPlaces = ui.places
+        mappedFilters = ui.filters
+        ready.clear()
+        findViewById<android.view.View>(R.id.exploreMapPlace).isVisible = false
+        val positions = ui.places.mapNotNull { place ->
+            if (place.lat == null || place.lng == null) null else {
+                val position = com.google.android.gms.maps.model.LatLng(place.lat, place.lng)
+                ready.addMarker(com.google.android.gms.maps.model.MarkerOptions().position(position).title(place.name))?.tag = place
+                position
+            }
+        }
+        if (fit && positions.isNotEmpty() && ui.filters.area == null) mapView.post {
+            if (positions.size == 1) ready.moveCamera(com.google.android.gms.maps.CameraUpdateFactory.newLatLngZoom(positions.first(), 13f))
+            else {
+                val bounds = com.google.android.gms.maps.model.LatLngBounds.builder()
+                positions.forEach(bounds::include)
+                ready.moveCamera(com.google.android.gms.maps.CameraUpdateFactory.newLatLngBounds(bounds.build(),
+                    resources.displayMetrics.widthPixels, (300 * resources.displayMetrics.density).toInt(), 60))
+            }
+        }
+    }
+
+    private fun renderActiveFilters(ui: DiscoveryUiState) {
+        val group = findViewById<com.google.android.material.chip.ChipGroup>(R.id.exploreActiveFilters)
+        group.removeAllViews()
+        fun filter(label: String, cleared: DiscoveryFilters) {
+            group.addView(Chip(this).apply {
+                text = label
+                setTextColor(getColor(R.color.redesign_forest))
+                setChipBackgroundColorResource(R.color.redesign_line)
+                closeIconTint = android.content.res.ColorStateList.valueOf(getColor(R.color.redesign_forest))
+                isCloseIconVisible = true
+                isEnabled = !ui.busy
+                closeIconContentDescription = "Remover filtro $label"
+                setOnCloseIconClickListener { submitSearch(cleared) }
+            })
+        }
+        val filters = ui.filters
+        filters.category?.let { filter(placeTypeLabel(listOf(it)) ?: it, filters.copy(category = null)) }
+        filters.minRating?.let { filter("★ $it ou mais", filters.copy(minRating = null)) }
+        filters.priceLevel?.let {
+            val label = when (it) {
+                "PRICE_LEVEL_FREE" -> "Grátis"
+                "PRICE_LEVEL_INEXPENSIVE" -> "$"
+                "PRICE_LEVEL_MODERATE" -> "$$"
+                "PRICE_LEVEL_EXPENSIVE" -> "$$$"
+                else -> "$$$$"
+            }
+            filter(label, filters.copy(priceLevel = null))
+        }
+        group.isVisible = group.childCount > 0
+    }
+
+    override fun onStart() { super.onStart(); mapView.onStart() }
+    override fun onResume() { super.onResume(); if (::mapView.isInitialized) mapView.onResume() }
+    override fun onPause() { mapView.onPause(); super.onPause() }
+    override fun onStop() { mapView.onStop(); super.onStop() }
+    override fun onDestroy() { mapView.onDestroy(); super.onDestroy() }
+    override fun onLowMemory() { super.onLowMemory(); mapView.onLowMemory() }
+    override fun onSaveInstanceState(out: Bundle) {
+        super.onSaveInstanceState(out)
+        out.putBoolean("explore_map_visible", mapVisible)
+        val mapState = Bundle()
+        mapView.onSaveInstanceState(mapState)
+        out.putBundle("explore_map_state", mapState)
+    }
+
     private fun showFilters(options: DiscoveryOptions) {
         val filters = state.current.filters
         val content = layoutInflater.inflate(R.layout.dialog_explore_filters, null)
@@ -127,6 +261,7 @@ class ExploreActivity : AppCompatActivity() {
             cities.indexOfFirst { it.id == filters.city } + 1)
 
         city.isVisible = options.source != "google"
+        content.findViewById<android.view.View>(R.id.filterCityLabel).isVisible = city.isVisible
 
         val category = content.findViewById<Spinner>(R.id.filterCategory)
         category.bind(listOf(getString(R.string.explore_all_categories)) +
@@ -143,6 +278,8 @@ class ExploreActivity : AppCompatActivity() {
         val sortLabels = if (google) listOf("Relevância")
             else resources.getStringArray(R.array.explore_sort_choices).toList()
         sort.bind(sortLabels, sorts.indexOf(filters.sort))
+        sort.isVisible = !google
+        content.findViewById<android.view.View>(R.id.filterSortLabel).isVisible = !google
 
         val priceLevels = listOf(null, "PRICE_LEVEL_FREE", "PRICE_LEVEL_INEXPENSIVE", "PRICE_LEVEL_MODERATE",
             "PRICE_LEVEL_EXPENSIVE", "PRICE_LEVEL_VERY_EXPENSIVE")
@@ -159,11 +296,14 @@ class ExploreActivity : AppCompatActivity() {
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.explore_filters)
             .setView(content)
-            .setNegativeButton(android.R.string.cancel, null)
-            .setNeutralButton(R.string.explore_clear_filters) { _, _ -> submitSearch(DiscoveryFilters(destinationId = filters.destinationId, destinationLabel = filters.destinationLabel)) }
+            .setNegativeButton("Cancelar", null)
+            .setNeutralButton(R.string.explore_clear_filters) { _, _ -> submitSearch(DiscoveryFilters(area = filters.area, destinationId = filters.destinationId, destinationLabel = filters.destinationLabel)) }
             .setPositiveButton(R.string.explore_apply_filters, null)
             .show()
 
+        listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL).forEach {
+            dialog.getButton(it).setTextColor(getColor(R.color.redesign_forest))
+        }
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val rawPrice = priceInput.text.toString().trim()
             val priceInReais = if (decimalPointPrice.matches(rawPrice)) rawPrice.replace('.', ',') else rawPrice
@@ -176,6 +316,7 @@ class ExploreActivity : AppCompatActivity() {
             }
             dialog.dismiss()
             submitSearch(DiscoveryFilters(
+                area = filters.area,
                 city = if (google) null else cities.getOrNull(city.selectedItemPosition - 1)?.id,
                 destinationId = filters.destinationId,
                 destinationLabel = filters.destinationLabel,

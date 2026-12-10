@@ -40,10 +40,12 @@ class PlaceAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val place = getItem(position)
         val context = holder.itemView.context
-        CatalogImages.show(holder.image, place.photoUrl)
         holder.itemView.findViewById<TextView>(R.id.tvPhotoAttribution).apply {
             text = place.photoAttribution?.let { "Foto: $it" }
-            isVisible = !place.photoAttribution.isNullOrBlank() && !place.photoUrl.isNullOrBlank()
+            isVisible = false
+        }
+        CatalogImages.show(holder.image, place.photoUrl) { loaded ->
+            holder.itemView.findViewById<TextView>(R.id.tvPhotoAttribution).isVisible = loaded && !place.photoAttribution.isNullOrBlank()
         }
         holder.name.text = place.name
         holder.address.text = place.address

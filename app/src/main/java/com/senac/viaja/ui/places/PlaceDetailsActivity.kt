@@ -184,9 +184,8 @@ class PlaceDetailsActivity : AppCompatActivity() {
                 .putExtra(PAGE_TAB_EXTRA, tab.menuId))
         }
 
-        findViewById<View>(R.id.imgHero).visibility=View.GONE
         placeViewModel.place.observe(this) { place ->
-            CatalogImages.show(findViewById(R.id.imgHero),place.photoUrl)
+            PlacePhotoGallery.bind(this, place)
             chipRating.text="Avaliar"
             currentPlace = place
             if (persistedLocalId == null && place.localId != null) {

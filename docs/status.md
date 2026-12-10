@@ -60,3 +60,7 @@ Implementações concluídas nesta revisão:
 Validação local: 42 testes da API e 40 do Android passaram, sem falhas; `assembleDebug` gerou o APK. O novo teste integrado cobre banco vazio sem seed, importação repetida de cidade, precisão das coordenadas, candidatos da Vi e aplicação idempotente. Google e IA usam dublês somente nos testes: isso não comprova chamadas reais aos provedores.
 
 A tentativa de consultar a API do Render expirou. Não havia dispositivo conectado ao adb. Chamadas reais Google/Gemini, validação visual no dispositivo e persistência no volume do Render continuam sem comprovação. Nenhum deploy foi realizado.
+
+## Exploração validada em 01/01/2027
+
+A API do Render respondeu após 168,6 segundos. Busca, paginação e detalhes foram consultados em produção. A implementação nova foi validada com API local, Google real e APK no emulador, incluindo seleção de cidade, lista/mapa, filtro de categoria e troca de fotos. A compilação limpa passou 43 testes da API e 40 do Android. [Evidências e limites](exploration-validation.md). Nenhum deploy foi realizado.

@@ -33,7 +33,7 @@ object ApiClient {
             response
         }
         .connectTimeout(60, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
+        .readTimeout(180, TimeUnit.SECONDS)
         .build()
 
     private val retrofit: Retrofit by lazy {
@@ -140,11 +140,15 @@ interface ApiService {
     @PUT("account/profile") fun saveAccount(@Body body: ProfileWrite): Call<ProfileSession>
     @HTTP(method="DELETE",path="account/profile",hasBody=true) fun deleteAccount(@Body body: DeleteAccountWrite): Call<Void>
     @GET("discovery/destinations/countries") fun destinationCountries(): Call<List<DestinationCountry>>
-    @GET("discovery/destinations/cities") fun destinationCities(@Query("q") query: String, @Query("country") country: String): Call<List<DestinationSuggestion>>
+    @GET("discovery/destinations/cities") fun destinationCities(@Query("q") query: String, @Query("country") country: String?): Call<List<DestinationSuggestion>>
     @POST("discovery/destinations/cities") fun importDestination(@Body body: DestinationImport): Call<City>
     @GET("discovery/options") fun discoveryOptions(): Call<DiscoveryOptions>
     @GET("discovery/places") fun discover(@Query("q") query: String,@Query("cityId") city: Long?,@Query("type") type: String?,@Query("maxPrice") maxPrice: Long?,@Query("minRating") rating: Float?,@Query("sort") sort: String,@Query("page") page: Int,
         @Query("pageToken") pageToken: String?, @Query("priceLevel") priceLevel: String?, @Query("destinationId") destinationId: String? = null): Call<DiscoveryPage>
+    @GET("discovery/area") fun discoverArea(@Query("q") query: String, @Query("type") type: String?,
+        @Query("minRating") rating: Float?, @Query("priceLevel") price: String?, @Query("page") page: Int,
+        @Query("pageToken") token: String?, @Query("south") south: Double, @Query("west") west: Double,
+        @Query("north") north: Double, @Query("east") east: Double): Call<DiscoveryPage>
     @PUT("discovery/places/{id}/rating") fun rate(@Path("id") id: String,@Body body: RatingWrite): Call<RatingResult>
     @GET("trips/{id}/map") fun tripMap(@Path("id") id: Long): Call<List<MapStop>>
     @GET("trips/{id}/weather") fun tripWeather(@Path("id") id: Long): Call<WeatherView>

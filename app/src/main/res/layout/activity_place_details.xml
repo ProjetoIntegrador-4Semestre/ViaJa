@@ -16,10 +16,10 @@
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
-            android:layout_height="340dp"
+            android:layout_height="280dp"
             android:layout_marginHorizontal="16dp"
             android:layout_marginTop="12dp"
-            app:cardBackgroundColor="@color/redesign_sky"
+            app:cardBackgroundColor="@color/white"
             app:cardCornerRadius="30dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
@@ -28,13 +28,45 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent">
 
-                <ImageView
-                    android:id="@+id/imgHero"
+                <TextView
+                    android:id="@+id/placeNoPhotos"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:contentDescription="Foto do lugar"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/img_hero_beach" />
+                    android:gravity="center"
+                    android:text="Sem fotos disponíveis"
+                    android:textColor="@color/redesign_muted" />
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/placePhotoGallery"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|start"
+                    android:layout_margin="12dp"
+                    android:orientation="horizontal">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/placePreviousPhoto"
+                        app:backgroundTint="@color/white"
+                        android:textColor="@color/redesign_forest"
+                        android:layout_width="56dp"
+                        android:layout_height="48dp"
+                        android:contentDescription="Foto anterior"
+                        android:text="←"
+                        android:padding="0dp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/placeNextPhoto"
+                        app:backgroundTint="@color/white"
+                        android:textColor="@color/redesign_forest"
+                        android:layout_width="56dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="8dp"
+                        android:contentDescription="Próxima foto"
+                        android:text="→"
+                        android:padding="0dp" />
+                </LinearLayout>
 
                 <ImageView
                     android:id="@+id/ivBookmark"
@@ -62,6 +94,15 @@
             </FrameLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <TextView
+            android:id="@+id/placePhotoAuthors"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:paddingVertical="12dp"
+            android:textColor="@color/redesign_muted"
+            android:textSize="12sp" />
+
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -71,7 +112,7 @@
             app:cardCornerRadius="26dp"
             app:cardElevation="0dp"
             app:strokeColor="@color/redesign_line"
-            app:strokeWidth="2dp">
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -160,7 +201,7 @@
                         android:layout_height="wrap_content"
                         android:text="Local"
                         android:textColor="@color/redesign_forest"
-                        app:chipBackgroundColor="@color/redesign_sky" />
+                        app:chipBackgroundColor="@color/redesign_mint" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipRating"
@@ -180,7 +221,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
             android:layout_marginTop="14dp"
-            app:cardBackgroundColor="@color/redesign_sky"
+            app:cardBackgroundColor="@color/white"
             app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
@@ -353,7 +394,7 @@
             app:cardCornerRadius="24dp"
             app:cardElevation="0dp"
             app:strokeColor="@color/redesign_line"
-            app:strokeWidth="2dp">
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"

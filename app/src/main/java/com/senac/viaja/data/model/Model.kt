@@ -70,7 +70,8 @@ data class Place(
     val country: String? = null,
     val photoAttribution: String? = null,
     val photoAttributionUri: String? = null,
-    val localId: Long? = null
+    val localId: Long? = null,
+    val photos: List<PlacePhoto>? = null
 )
 
 
@@ -294,3 +295,6 @@ data class ExpenseReport(
     val reimbursableCents: Long,
     val reimbursedCents: Long
 )
+
+data class PhotoAuthor(val displayName: String?, val uri: String?)
+data class PlacePhoto(val name: String, val authors: List<PhotoAuthor>?, val googleMapsUri: String? = null)

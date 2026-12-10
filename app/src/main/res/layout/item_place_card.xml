@@ -4,15 +4,15 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="20dp"
-    android:layout_marginBottom="14dp"
+    android:layout_marginBottom="20dp"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     app:cardBackgroundColor="@color/white"
-    app:cardCornerRadius="26dp"
+    app:cardCornerRadius="20dp"
     app:cardElevation="0dp"
     app:strokeColor="@color/redesign_line"
-    app:strokeWidth="2dp">
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -21,8 +21,8 @@
 
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="172dp"
-            android:background="@color/redesign_sky">
+            android:layout_height="184dp"
+            android:background="@color/redesign_line">
 
             <ImageView
                 android:id="@+id/imgPlace"
@@ -55,14 +55,14 @@
                 android:background="@drawable/bg_redesign_glass_label"
                 android:maxLines="1"
                 android:textColor="@color/redesign_forest"
-                android:textSize="9sp"
+                android:textSize="11sp"
                 android:visibility="gone" />
         </FrameLayout>
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="18dp">
+            android:padding="20dp">
 
             <TextView
                 android:id="@+id/tvPlaceName"
@@ -88,6 +88,13 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
+            <androidx.constraintlayout.widget.Barrier
+                android:id="@+id/placeTitleBarrier"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:barrierDirection="bottom"
+                app:constraint_referenced_ids="tvPlaceName,tvRating" />
+
             <TextView
                 android:id="@+id/tvPlaceLocation"
                 android:layout_width="0dp"
@@ -98,7 +105,7 @@
                 android:textSize="14sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tvPlaceName" />
+                app:layout_constraintTop_toBottomOf="@id/placeTitleBarrier" />
 
             <TextView
                 android:id="@+id/tvPrice"

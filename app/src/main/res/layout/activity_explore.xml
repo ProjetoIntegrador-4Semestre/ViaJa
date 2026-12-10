@@ -10,63 +10,34 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/redesign_forest"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
-        android:paddingTop="20dp"
-        android:paddingBottom="22dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_redesign_glass_label"
-            android:letterSpacing="0.08"
-            android:text="MUNDO ABERTO"
-            android:textColor="@color/redesign_forest"
-            android:textSize="11sp"
-            app:fontFamily="@font/plus_jakarta_sans_bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Descubra seu próximo lugar"
-            android:textColor="@color/white"
-            android:textSize="28sp"
-            app:fontFamily="@font/be_vietnam_pro_extrabold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Pesquise livremente ou refine a rota com filtros."
-            android:textColor="#CDEEF3"
-            android:textSize="14sp" />
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/exploreDestination"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="Escolher país e cidade" />
+            android:gravity="start|center_vertical"
+            android:minHeight="52dp"
+            android:text="Escolher destino"
+            android:textColor="@color/redesign_forest"
+            app:cornerRadius="16dp" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/exploreSearchField"
-            style="@style/Widget.Material3.TextInputLayout.FilledBox"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:hint="@string/explore_search_hint"
-            app:boxBackgroundColor="@color/white"
-            app:boxCornerRadiusBottomEnd="22dp"
-            app:boxCornerRadiusBottomStart="22dp"
-            app:boxCornerRadiusTopEnd="22dp"
-            app:boxCornerRadiusTopStart="22dp"
-            app:boxStrokeWidth="0dp"
-            app:boxStrokeWidthFocused="0dp"
-            app:endIconMode="clear_text"
-            app:hintTextColor="@color/redesign_muted">
-
+            android:layout_marginTop="8dp"
+            android:hint="Museus, parques, restaurantes…"
+            app:boxCornerRadiusBottomEnd="16dp"
+            app:boxCornerRadiusBottomStart="16dp"
+            app:boxCornerRadiusTopEnd="16dp"
+            app:boxCornerRadiusTopStart="16dp"
+            app:endIconMode="clear_text">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/exploreQuery"
                 android:layout_width="match_parent"
@@ -74,79 +45,118 @@
                 android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:maxLines="1"
-                android:minHeight="58dp"
+                android:minHeight="56dp"
                 android:textColor="@color/redesign_ink" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.chip.ChipGroup
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             app:chipSpacingHorizontal="8dp">
-
             <com.google.android.material.chip.Chip
                 android:id="@+id/exploreSearch"
                 style="@style/Widget.Material3.Chip.Assist"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/explore_search"
-                android:textColor="@color/redesign_forest"
-                app:chipBackgroundColor="@color/redesign_coral" />
-
+                android:text="Buscar" />
             <com.google.android.material.chip.Chip
                 android:id="@+id/exploreFilters"
                 style="@style/Widget.Material3.Chip.Assist"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/explore_filters"
-                android:textColor="@color/white"
-                android:visibility="gone"
-                app:chipBackgroundColor="@color/redesign_forest"
-                app:chipIcon="@drawable/ic_filter"
-                app:chipIconTint="@color/white" />
+                android:text="Filtros"
+                app:chipIcon="@drawable/ic_filter" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/exploreMapToggle"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/white"
+                android:textColor="@color/redesign_forest"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="Mapa" />
         </com.google.android.material.chip.ChipGroup>
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/exploreActiveFilters"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:singleLine="true"
+                app:chipSpacingHorizontal="8dp" />
+        </HorizontalScrollView>
     </LinearLayout>
-
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/exploreProgress"
         android:layout_width="match_parent"
-        android:layout_height="4dp"
+        android:layout_height="3dp"
         android:indeterminate="true"
-        android:visibility="gone"
-        app:indicatorColor="@color/redesign_coral"
-        app:trackColor="@color/redesign_sky" />
-
+        android:visibility="gone" />
     <TextView
         android:id="@+id/exploreStatus"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:accessibilityLiveRegion="polite"
         android:paddingHorizontal="20dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="10dp"
+        android:paddingVertical="10dp"
         android:textColor="@color/redesign_muted"
-        android:textSize="14sp"
-        app:fontFamily="@font/plus_jakarta_sans_bold" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/exploreResults"
+        android:textSize="13sp" />
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingTop="2dp"
-        android:paddingBottom="10dp"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
-
+        android:layout_weight="1">
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/exploreResults"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingTop="6dp"
+            android:paddingBottom="16dp"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        <FrameLayout
+            android:id="@+id/exploreMapContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+            <com.google.android.gms.maps.MapView
+                android:id="@+id/exploreMap"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/exploreSearchArea"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_margin="12dp"
+                android:text="Buscar nesta área"
+                android:visibility="gone" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/exploreMapPlace"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginBottom="36dp"
+                android:minHeight="72dp"
+                android:gravity="start|center_vertical"
+                android:textColor="@color/redesign_forest"
+                android:visibility="gone"
+                app:backgroundTint="@color/white"
+                app:cornerRadius="18dp" />
+        </FrameLayout>
+    </FrameLayout>
     <com.google.android.material.button.MaterialButton
         android:id="@+id/exploreResultsAction"
-        style="@style/Widget.Viaja.Journey.Primary"
+        app:backgroundTint="@color/redesign_forest"
+        android:textColor="@color/white"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="20dp"
-        android:layout_marginBottom="12dp"
-        android:minHeight="52dp"
-        android:visibility="gone"
-        android:textColor="@color/white"
-        app:backgroundTint="@color/redesign_forest" />
+        android:layout_marginBottom="8dp"
+        android:minHeight="48dp"
+        android:visibility="gone" />
 </LinearLayout>

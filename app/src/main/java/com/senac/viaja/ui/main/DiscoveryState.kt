@@ -14,7 +14,10 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
+internal data class DiscoveryArea(val south: Double, val west: Double, val north: Double, val east: Double)
+
 internal data class DiscoveryFilters(
+    val area: DiscoveryArea? = null,
     val city: Long? = null,
     val destinationId: String? = null,
     val destinationLabel: String? = null,
@@ -69,7 +72,7 @@ internal class DiscoveryState : ViewModel() {
 
     fun search(query: String, filters: DiscoveryFilters = current.filters) {
         if (!current.initialized || current.busy) return
-        if (current.options?.source == "google" && query.isBlank() && filters.destinationId == null && filters.city == null) {
+        if (current.options?.source == "google" && query.isBlank() && filters.destinationId == null && filters.city == null && filters.area == null) {
             changes.value = current.copy(error = "Escolha um destino ou digite o que deseja buscar.")
             return
         }
@@ -89,7 +92,7 @@ internal class DiscoveryState : ViewModel() {
     fun retry() {
         if (current.busy || current.error == null) return
         if (current.initialized) {
-            if (current.query.isBlank() && current.filters.destinationId == null && current.filters.city == null && current.options?.source == "google") return
+            if (current.query.isBlank() && current.filters.destinationId == null && current.filters.city == null && current.filters.area == null && current.options?.source == "google") return
             loadPage(failedPage)
         } else initialize()
     }
@@ -134,10 +137,14 @@ internal class DiscoveryState : ViewModel() {
             val filters = request.filters
             val google = request.options?.source == "google"
             val sort = if (filters.sort == "default") (if (google) "relevance" else "name") else filters.sort
-            ApiClient.service.discover(
+            val call = filters.area?.let { area ->
+                ApiClient.service.discoverArea(request.query, filters.category, filters.minRating, filters.priceLevel,
+                    page, if (page == 0) null else nextPageToken, area.south, area.west, area.north, area.east)
+            } ?: ApiClient.service.discover(
                 request.query, filters.city, filters.category, filters.maxPrice, filters.minRating,
                 sort, page, if (page == 0) null else nextPageToken, filters.priceLevel, filters.destinationId
-            ).deliver({ result: DiscoveryPage ->
+            )
+            call.deliver({ result: DiscoveryPage ->
                 val items = result.places.map { place ->
                     if (place.photoUrl == null) place.copy(photoUrl = ApiClient.photoUrl(place.photoName)) else place
                 }
